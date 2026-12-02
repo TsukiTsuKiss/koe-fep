@@ -1,0 +1,59 @@
+# koe-fep
+
+ハンズフリーの音声 FEP（フロントエンドプロセッサ）。
+マイクに向かって話すだけで、フォーカス中のアプリにテキストを流し込む。
+
+- **ハンズフリー**: push-to-talk 不要。発話区間の検出は認識エンジンに任せる
+- **疎結合**: アプリ側の改修なし。キー注入 / 標準出力などのアダプタで出力する
+- **汎用設計・AmiVoice 実装**: エンジンは差し替え可能な抽象 1 枚。最初のエンジンは
+  [AmiVoice API](https://acp.amivoice.com/amivoice_api/)（日本語特化・単語登録が核）
+
+構想の詳細は [docs/concept.md](./docs/concept.md) を参照。
+
+> **状態: 開発初期（雛形）**。AmiVoice クライアントはドキュメントに基づく実装で、
+> 実 API キーでの疎通確認はこれから。
+
+## 予定している使い方
+
+```bash
+export AMIVOICE_API_KEY=...
+
+# フォーカス中のアプリへキー注入（MultiRoleStudioWeb / CLI のチャット入力に）
+koe-fep --output type
+
+# 確定テキストを標準出力へ（シェルパイプ）
+koe-fep --output stdout
+```
+
+- 「そうしん」と話すと Enter を送る（音声コマンド。誤認識は AmiVoice の単語登録で抑える）
+
+## セットアップ
+
+```bash
+python -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+```
+
+- キー注入（`--output type`）には [ydotool](https://github.com/ReimuNotMoe/ydotool) が必要（Wayland / X11 両対応）
+- マイク取り込みには PortAudio（`sudo apt install libportaudio2`）
+
+## 構成
+
+```
+マイク → VAD ゲート → 認識エンジン（AmiVoice） → 確定テキスト → 出力アダプタ（type / stdout）
+```
+
+| パス | 役割 |
+|---|---|
+| `koe_fep/engine.py` | エンジン抽象（音声チャンク → 確定テキストの列） |
+| `koe_fep/engines/amivoice.py` | AmiVoice WebSocket ストリーミング |
+| `koe_fep/vad.py` | 無音区間をローカルで切り、API 送信時間（課金対象）を節約 |
+| `koe_fep/audio.py` | マイク取り込み（16kHz / 16bit / mono） |
+| `koe_fep/outputs/` | 出力アダプタ（ydotool キー注入、標準出力） |
+| `koe_fep/cli.py` | CLI エントリポイント |
+
+## テスト
+
+```bash
+.venv/bin/python -m pytest
+```

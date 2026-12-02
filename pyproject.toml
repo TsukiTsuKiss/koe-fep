@@ -1,0 +1,24 @@
+[project]
+name = "koe-fep"
+version = "0.1.0"
+description = "ハンズフリーの音声 FEP — 話すだけでフォーカス中のアプリにテキストを流し込む"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "websockets>=12",
+    "sounddevice>=0.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+koe-fep = "koe_fep.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["koe_fep*"]
