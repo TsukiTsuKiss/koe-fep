@@ -101,6 +101,7 @@ class AmiVoiceRecognizer:
 
             sender = threading.Thread(target=send_audio, daemon=True)
             sender.start()
+            completed = False
             try:
                 while True:
                     kind, payload = parse_event(str(ws.recv()))
@@ -111,10 +112,14 @@ class AmiVoiceRecognizer:
                     elif kind == "e":
                         if payload:
                             raise RuntimeError(f"AmiVoice エラー: {payload}")
+                        completed = True
                         break
                     elif kind in ("p", "s") and payload:
                         raise RuntimeError(f"AmiVoice エラー: {payload}")
             finally:
-                sender.join(timeout=5)
+                # 正常終了時だけ送信スレッドの後始末を待つ。Ctrl+C などの中断時は
+                # マイク待ちでブロックしたままの場合があり、join で待つと
+                # 終了が5秒遅れるため、デーモンスレッドに任せて即座に抜ける
+                sender.join(timeout=5 if completed else 0.1)
             if not errors.empty():
                 raise errors.get()
