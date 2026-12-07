@@ -1,0 +1,365 @@
+{
+  "status": "completed",
+  "session_id": "(redacted)",
+  "service_id": "(redacted)",
+  "audio_size": 306980,
+  "audio_md5": "40f59fe5fc7745c33b33af44be43f6ad",
+  "segments": [
+    {
+      "results": [
+        {
+          "tokens": [
+            {
+              "written": "アドバンスト・メディア",
+              "confidence": 1.0,
+              "starttime": 426,
+              "endtime": 1578,
+              "spoken": "あどばんすとめでぃあ"
+            },
+            {
+              "written": "は",
+              "confidence": 1.0,
+              "starttime": 1578,
+              "endtime": 1914,
+              "spoken": "は"
+            },
+            {
+              "written": "、",
+              "confidence": 0.68,
+              "starttime": 1914,
+              "endtime": 2010,
+              "spoken": "_"
+            },
+            {
+              "written": "人",
+              "confidence": 1.0,
+              "starttime": 2010,
+              "endtime": 2314,
+              "spoken": "ひと"
+            },
+            {
+              "written": "と",
+              "confidence": 1.0,
+              "starttime": 2314,
+              "endtime": 2426,
+              "spoken": "と"
+            },
+            {
+              "written": "機械",
+              "confidence": 1.0,
+              "starttime": 2426,
+              "endtime": 2826,
+              "spoken": "きかい"
+            },
+            {
+              "written": "と",
+              "confidence": 1.0,
+              "starttime": 2826,
+              "endtime": 2938,
+              "spoken": "と"
+            },
+            {
+              "written": "の",
+              "confidence": 1.0,
+              "starttime": 2938,
+              "endtime": 3082,
+              "spoken": "の"
+            },
+            {
+              "written": "自然",
+              "confidence": 1.0,
+              "starttime": 3082,
+              "endtime": 3450,
+              "spoken": "しぜん"
+            },
+            {
+              "written": "な",
+              "confidence": 1.0,
+              "starttime": 3450,
+              "endtime": 3530,
+              "spoken": "な"
+            },
+            {
+              "written": "コミュニケーション",
+              "confidence": 1.0,
+              "starttime": 3530,
+              "endtime": 4362,
+              "spoken": "こみゅにけーしょん"
+            },
+            {
+              "written": "を",
+              "confidence": 1.0,
+              "starttime": 4362,
+              "endtime": 4458,
+              "spoken": "を"
+            },
+            {
+              "written": "実現",
+              "confidence": 1.0,
+              "starttime": 4458,
+              "endtime": 4922,
+              "spoken": "じつげん"
+            },
+            {
+              "written": "し",
+              "confidence": 1.0,
+              "starttime": 4922,
+              "endtime": 5322,
+              "spoken": "し"
+            },
+            {
+              "written": "、",
+              "confidence": 1.0,
+              "starttime": 5322,
+              "endtime": 5578,
+              "spoken": "_"
+            },
+            {
+              "written": "豊か",
+              "confidence": 1.0,
+              "starttime": 5578,
+              "endtime": 5994,
+              "spoken": "ゆたか"
+            },
+            {
+              "written": "な",
+              "confidence": 1.0,
+              "starttime": 5994,
+              "endtime": 6106,
+              "spoken": "な"
+            },
+            {
+              "written": "未来",
+              "confidence": 1.0,
+              "starttime": 6106,
+              "endtime": 6490,
+              "spoken": "みらい"
+            },
+            {
+              "written": "を",
+              "confidence": 1.0,
+              "starttime": 6490,
+              "endtime": 6570,
+              "spoken": "を"
+            },
+            {
+              "written": "創造",
+              "confidence": 0.92,
+              "starttime": 6570,
+              "endtime": 7050,
+              "spoken": "そうぞう"
+            },
+            {
+              "written": "して",
+              "confidence": 1.0,
+              "starttime": 7050,
+              "endtime": 7210,
+              "spoken": "して"
+            },
+            {
+              "written": "いく",
+              "confidence": 1.0,
+              "starttime": 7210,
+              "endtime": 7418,
+              "spoken": "いく"
+            },
+            {
+              "written": "こと",
+              "confidence": 1.0,
+              "starttime": 7418,
+              "endtime": 7674,
+              "spoken": "こと"
+            },
+            {
+              "written": "を",
+              "confidence": 1.0,
+              "starttime": 7674,
+              "endtime": 7722,
+              "spoken": "を"
+            },
+            {
+              "written": "目指し",
+              "confidence": 1.0,
+              "starttime": 7722,
+              "endtime": 8090,
+              "spoken": "めざし"
+            },
+            {
+              "written": "ます",
+              "confidence": 1.0,
+              "starttime": 8090,
+              "endtime": 8506,
+              "spoken": "ます"
+            },
+            {
+              "written": "。",
+              "confidence": 0.88,
+              "starttime": 8506,
+              "endtime": 8842,
+              "spoken": "_"
+            }
+          ],
+          "confidence": 1.0,
+          "starttime": 250,
+          "endtime": 8842,
+          "tags": [],
+          "rulename": "",
+          "text": "アドバンスト・メディアは、人と機械との自然なコミュニケーションを実現し、豊かな未来を創造していくことを目指します。"
+        }
+      ],
+      "text": "アドバンスト・メディアは、人と機械との自然なコミュニケーションを実現し、豊かな未来を創造していくことを目指します。"
+    }
+  ],
+  "utteranceid": "(redacted)",
+  "text": "アドバンスト・メディアは、人と機械との自然なコミュニケーションを実現し、豊かな未来を創造していくことを目指します。",
+  "code": "",
+  "message": "",
+  "sentiment_analysis": {
+    "segments": [
+      {
+        "starttime": 639,
+        "endtime": 1117,
+        "energy": 6,
+        "content": 0,
+        "upset": 0,
+        "aggression": 0,
+        "stress": 12,
+        "uncertainty": 12,
+        "excitement": 10,
+        "concentration": 23,
+        "emo_cog": 66,
+        "hesitation": 21,
+        "brain_power": 28,
+        "embarrassment": 4,
+        "intensive_thinking": 7,
+        "imagination_activity": 0,
+        "extreme_emotion": 0,
+        "passionate": 0,
+        "atmosphere": 0,
+        "anticipation": 0,
+        "dissatisfaction": 0,
+        "confidence": 18
+      },
+      {
+        "starttime": 1137,
+        "endtime": 1896,
+        "energy": 6,
+        "content": 0,
+        "upset": 0,
+        "aggression": 0,
+        "stress": 28,
+        "uncertainty": 14,
+        "excitement": 16,
+        "concentration": 0,
+        "emo_cog": 83,
+        "hesitation": 15,
+        "brain_power": 41,
+        "embarrassment": 0,
+        "intensive_thinking": 21,
+        "imagination_activity": 2,
+        "extreme_emotion": 0,
+        "passionate": 0,
+        "atmosphere": -1,
+        "anticipation": 0,
+        "dissatisfaction": 0,
+        "confidence": 16
+      },
+      {
+        "starttime": 2654,
+        "endtime": 3632,
+        "energy": 9,
+        "content": 0,
+        "upset": 0,
+        "aggression": 0,
+        "stress": 15,
+        "uncertainty": 13,
+        "excitement": 19,
+        "concentration": 27,
+        "emo_cog": 95,
+        "hesitation": 10,
+        "brain_power": 44,
+        "embarrassment": 1,
+        "intensive_thinking": 24,
+        "imagination_activity": 3,
+        "extreme_emotion": 0,
+        "passionate": 0,
+        "atmosphere": -2,
+        "anticipation": 3,
+        "dissatisfaction": 0,
+        "confidence": 17
+      },
+      {
+        "starttime": 3632,
+        "endtime": 5288,
+        "energy": 6,
+        "content": 0,
+        "upset": 0,
+        "aggression": 0,
+        "stress": 55,
+        "uncertainty": 17,
+        "excitement": 23,
+        "concentration": 37,
+        "emo_cog": 92,
+        "hesitation": 18,
+        "brain_power": 55,
+        "embarrassment": 0,
+        "intensive_thinking": 26,
+        "imagination_activity": 6,
+        "extreme_emotion": 3,
+        "passionate": 0,
+        "atmosphere": -1,
+        "anticipation": 7,
+        "dissatisfaction": 0,
+        "confidence": 13
+      },
+      {
+        "starttime": 5687,
+        "endtime": 7124,
+        "energy": 6,
+        "content": 0,
+        "upset": 0,
+        "aggression": 0,
+        "stress": 50,
+        "uncertainty": 15,
+        "excitement": 19,
+        "concentration": 43,
+        "emo_cog": 82,
+        "hesitation": 16,
+        "brain_power": 47,
+        "embarrassment": 0,
+        "intensive_thinking": 38,
+        "imagination_activity": 3,
+        "extreme_emotion": 0,
+        "passionate": 4,
+        "atmosphere": -1,
+        "anticipation": 0,
+        "dissatisfaction": 0,
+        "confidence": 15
+      },
+      {
+        "starttime": 7463,
+        "endtime": 8142,
+        "energy": 4,
+        "content": 0,
+        "upset": 0,
+        "aggression": 0,
+        "stress": 18,
+        "uncertainty": 15,
+        "excitement": 14,
+        "concentration": 17,
+        "emo_cog": 66,
+        "hesitation": 19,
+        "brain_power": 39,
+        "embarrassment": 0,
+        "intensive_thinking": 28,
+        "imagination_activity": 4,
+        "extreme_emotion": 0,
+        "passionate": 4,
+        "atmosphere": -1,
+        "anticipation": 0,
+        "dissatisfaction": 0,
+        "confidence": 15
+      }
+    ]
+  }
+}
