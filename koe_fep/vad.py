@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import array
+from collections import deque
 from typing import Iterable, Iterator
 
 
@@ -26,15 +27,26 @@ def gate(
     *,
     threshold: int = 300,
     hangover_chunks: int = 10,
+    preroll_chunks: int = 3,
 ) -> Iterator[bytes]:
-    """声がある区間（とその直後 hangover_chunks 個）だけを通す。
+    """声がある区間（とその前後の余白）だけを通す。
 
     hangover は語尾や短いポーズで途切れないための余韻。
+    preroll は発話の立ち上がりを失わないための先行バッファ。
+    RMS がしきい値を超えた時点より前の音（子音の立ち上がりなど）が
+    欠ける「頭切れ」を防ぐため、無音中も直近 preroll_chunks 個を保持し、
+    声を検出したらそれらを先に流す。
     """
+    preroll: deque[bytes] = deque(maxlen=max(preroll_chunks, 0))
     remaining = 0
     for chunk in chunks:
         if rms(chunk) >= threshold:
+            if remaining == 0:
+                yield from preroll
+                preroll.clear()
             remaining = hangover_chunks
         if remaining > 0:
             remaining -= 1
             yield chunk
+        else:
+            preroll.append(chunk)

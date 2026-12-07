@@ -19,6 +19,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--engine", default="amivoice", help="認識エンジン（既定: amivoice）")
     parser.add_argument("--output", default="type", help="出力アダプタ: type | stdout（既定: type）")
     parser.add_argument("--vad-threshold", type=int, default=300, help="VAD の音量しきい値（RMS。既定: 300）")
+    parser.add_argument(
+        "--vad-preroll", type=int, default=3,
+        help="発話検出前に遡って送るチャンク数（頭切れ対策。1チャンク=100ms。既定: 3）",
+    )
     parser.add_argument("--no-vad", action="store_true", help="VAD ゲートを使わず常時送信する（無償枠に注意）")
     parser.add_argument("--version", action="version", version=f"koe-fep {VERSION}")
     return parser
@@ -39,7 +43,7 @@ def main(argv: list[str] | None = None) -> int:
 
     chunks = microphone_chunks(config.sample_rate)
     if not args.no_vad:
-        chunks = gate(chunks, threshold=args.vad_threshold)
+        chunks = gate(chunks, threshold=args.vad_threshold, preroll_chunks=args.vad_preroll)
 
     print("koe-fep: 聞いています（Ctrl+C で終了）", file=sys.stderr)
     try:

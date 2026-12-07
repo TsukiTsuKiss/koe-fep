@@ -31,11 +31,31 @@ def test_vad_gate_drops_silence_and_keeps_hangover() -> None:
     loud = (1000).to_bytes(2, "little", signed=True) * 160
     silent = b"\x00\x00" * 160
     chunks = [silent, loud, silent, silent, silent]
-    passed = list(gate(iter(chunks), threshold=300, hangover_chunks=2))
+    passed = list(gate(iter(chunks), threshold=300, hangover_chunks=2, preroll_chunks=0))
     # 無音の先頭は落ち、声の後は hangover 分だけ通る
     assert passed == [loud, silent]
     assert rms(silent) == 0
     assert rms(loud) == 1000
+
+
+def test_vad_gate_preroll_keeps_speech_onset() -> None:
+    loud = (1000).to_bytes(2, "little", signed=True) * 160
+    quiet = (100).to_bytes(2, "little", signed=True) * 160  # しきい値未満の立ち上がり
+    silent = b"\x00\x00" * 160
+    # 長い無音の後に、小さな立ち上がり → 声
+    chunks = [silent, silent, silent, quiet, loud, silent, silent, silent]
+    passed = list(gate(iter(chunks), threshold=300, hangover_chunks=2, preroll_chunks=2))
+    # 直近 preroll 2個（silent, quiet）が先頭に付き、立ち上がりが失われない
+    assert passed == [silent, quiet, loud, silent]
+
+
+def test_vad_gate_preroll_not_duplicated_within_utterance() -> None:
+    loud = (1000).to_bytes(2, "little", signed=True) * 160
+    silent = b"\x00\x00" * 160
+    # hangover 内の小休止では preroll を再送しない
+    chunks = [loud, silent, loud, silent]
+    passed = list(gate(iter(chunks), threshold=300, hangover_chunks=2, preroll_chunks=2))
+    assert passed == [loud, silent, loud, silent]
 
 
 def test_match_command_normalizes_punctuation() -> None:
