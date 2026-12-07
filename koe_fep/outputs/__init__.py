@@ -17,8 +17,12 @@ DEFAULT_CLEAR_WORDS = "もとい"
 
 
 def normalize(text: str) -> str:
-    """コマンド判定用の正規化。前後の空白と文末の句読点を落とす。"""
-    return text.strip().strip("。、．，!！?？ 　")
+    """コマンド判定用の正規化。前後の空白と文末の句読点を落とし、英字の大小を無視する。
+
+    外来語コマンドは認識表記が揺れる（実測: 同じ「えんたー」が「エンター」にも
+    「Enter」にもなる）ため、大小文字の差は吸収する。
+    """
+    return text.strip().strip("。、．，!！?？ 　").casefold()
 
 
 def build_commands(

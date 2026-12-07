@@ -95,9 +95,10 @@ def test_build_profile_words_always_registers_command_words() -> None:
 def test_build_commands_custom_vocabulary() -> None:
     from koe_fep.outputs import build_commands, match_command
 
-    custom = build_commands("エンター,改行", "もとい")
+    custom = build_commands("エンター,Enter", "もとい")
     assert match_command("エンター。", custom) == "enter"
-    assert match_command("改行", custom) == "enter"
+    assert match_command("Enter", custom) == "enter"
+    assert match_command("ENTER", custom) == "enter"  # 英字の大小は無視（外来語の表記揺れ対策）
     assert match_command("もとい", custom) == "clear"
     # 差し替え後は既定語は反応しない
     assert match_command("そうしん", custom) is None
