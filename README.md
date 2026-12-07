@@ -22,6 +22,9 @@ export AMIVOICE_API_KEY=...
 # フォーカス中のアプリへキー注入（MultiRoleStudioWeb / CLI のチャット入力に）
 koe-fep --output type
 
+# 単語登録つき（固有名詞の誤認識対策。AmiVoice の見せ場）
+koe-fep --output type --words "こえFEP こええふいーぴー|MyPedia まいぺでぃあ"
+
 # 確定テキストを標準出力へ（シェルパイプ）
 koe-fep --output stdout
 ```
