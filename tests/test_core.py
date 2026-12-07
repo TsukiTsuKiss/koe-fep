@@ -76,6 +76,7 @@ def test_match_command_normalizes_punctuation() -> None:
     assert match_command("そうしん。") == "enter"
     assert match_command("送信") == "enter"
     assert match_command("もとい。") == "clear"
+    assert match_command("キャンセル") == "clear"  # 実測3/3で安定。「もとい」誤認識時の代替
     assert match_command("こんにちは") is None
     assert match_command("メールを送信") is None  # 文中のコマンド語は発動しない
 

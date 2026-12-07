@@ -13,7 +13,7 @@ class Output(Protocol):
 # CLI の --cmd-enter / --cmd-clear で差し替えられる（例: 'エンター' や '改行'）。
 # コマンド語の誤認識は AmiVoice の単語登録で抑える
 DEFAULT_ENTER_WORDS = "そうしん,送信"
-DEFAULT_CLEAR_WORDS = "もとい"
+DEFAULT_CLEAR_WORDS = "もとい,キャンセル"
 
 
 def normalize(text: str) -> str:
