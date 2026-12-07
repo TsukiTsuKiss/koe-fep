@@ -50,8 +50,21 @@ def final_text(payload: str) -> str:
 
 def start_command(config: EngineConfig) -> str:
     grammar = config.extras.get("grammar", DEFAULT_GRAMMAR)
-    params = [AUDIO_FORMAT, grammar, f"authorization={config.api_key}"]
+    params = [AUDIO_FORMAT, grammar]
+    # profileId と profileWords を両方使う場合、profileId が先（API 仕様）
+    profile_id = config.extras.get("profileId", "")
+    if profile_id:
+        params.append(f"profileId={quote_value(profile_id)}")
+    profile_words = config.extras.get("profileWords", "")
+    if profile_words:
+        params.append(f"profileWords={quote_value(profile_words)}")
+    params.append(f"authorization={config.api_key}")
     return "s " + " ".join(params)
+
+
+def quote_value(value: str) -> str:
+    """s コマンドのパラメータ値。空白を含む場合はダブルクォートで囲む（API 仕様）。"""
+    return f'"{value}"' if " " in value else value
 
 
 class AmiVoiceRecognizer:

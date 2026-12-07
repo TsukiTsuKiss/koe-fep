@@ -24,13 +24,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="発話検出前に遡って送るチャンク数（頭切れ対策。1チャンク=100ms。既定: 3）",
     )
     parser.add_argument("--no-vad", action="store_true", help="VAD ゲートを使わず常時送信する（無償枠に注意）")
+    parser.add_argument(
+        "--words", default="",
+        help="単語登録リスト。『表記 読み』を | で区切る（例: 'こえFEP こええふいーぴー|MyPedia まいぺでぃあ'）",
+    )
+    parser.add_argument("--profile-id", default="", help="AmiVoice のプロファイル ID（サーバ保存のユーザー辞書）")
     parser.add_argument("--version", action="version", version=f"koe-fep {VERSION}")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    config = EngineConfig(api_key=os.environ.get("AMIVOICE_API_KEY", ""))
+    extras = {}
+    if args.profile_id:
+        extras["profileId"] = args.profile_id
+    if args.words:
+        extras["profileWords"] = args.words
+    config = EngineConfig(api_key=os.environ.get("AMIVOICE_API_KEY", ""), extras=extras)
     try:
         recognizer = create_recognizer(args.engine, config)
         output = create_output(args.output)

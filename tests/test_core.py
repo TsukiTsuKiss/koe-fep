@@ -29,6 +29,18 @@ def test_start_command_includes_format_grammar_and_key() -> None:
     assert "-a-medgeneral" in start_command(custom)
 
 
+def test_start_command_quotes_profile_words_and_orders_profile_id_first() -> None:
+    config = EngineConfig(
+        api_key="KEY",
+        extras={"profileWords": "こえFEP こええふいーぴー|MyPedia まいぺでぃあ", "profileId": "test"},
+    )
+    command = start_command(config)
+    # 空白を含む値はダブルクォートで囲む。profileId は profileWords より先（API 仕様）
+    assert 'profileWords="こえFEP こええふいーぴー|MyPedia まいぺでぃあ"' in command
+    assert command.index("profileId=test") < command.index("profileWords=")
+    assert command.endswith("authorization=KEY")
+
+
 def test_vad_gate_drops_silence_and_keeps_hangover() -> None:
     loud = (1000).to_bytes(2, "little", signed=True) * 160
     silent = b"\x00\x00" * 160
