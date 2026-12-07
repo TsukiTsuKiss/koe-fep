@@ -224,7 +224,8 @@ VAD ゲートは無音を切るだけなので、音量のある再生音は素�
 
 - [x] 実キーでの API 疎通確認（同期 HTTP /v1/recognize、非同期 HTTP v2 + 感情分析）
 - [x] 感情分析の較正データ収集（公式サンプル・VOICEVOX 合成音声・自声4口調）
-- [ ] AmiVoice WebSocket ストリーミングクライアント（実キーで疎通確認）
+- [x] AmiVoice WebSocket ストリーミングクライアント（実キーで疎通確認。
+      2026-12-07、公式サンプル WAV を100msチャンクで送信し、確定結果2件を順次受信、修正なしで動作）
 - [ ] マイク取り込み（sounddevice、16kHz/16bit/mono。libportaudio2 の導入から）
 - [ ] VAD ゲート（まずは音量ベース → webrtcvad / Silero）
 - [ ] type アダプタ（ydotool）で MultiRoleStudioWeb に入力できることを確認
