@@ -35,7 +35,9 @@ python -m venv .venv
 ```
 
 - キー注入（`--output type`）には [ydotool](https://github.com/ReimuNotMoe/ydotool) が必要（Wayland / X11 両対応）
-- マイク取り込みには PortAudio（`sudo apt install libportaudio2`）
+- マイク取り込みには PortAudio と、PipeWire 環境では ALSA プラグインが必要
+  （`sudo apt install libportaudio2 pipewire-alsa`。後者が無いと ALSA の既定デバイスに
+  入力が現れず、マイクを掴めないことがある）
 
 ## 構成
 
