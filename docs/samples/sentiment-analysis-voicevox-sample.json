@@ -1,0 +1,691 @@
+{
+  "status": "completed",
+  "session_id": "(redacted)",
+  "service_id": "(redacted)",
+  "audio_size": 575190,
+  "audio_md5": "d9fee1d49927bd585ff6df7ed784760e",
+  "segments": [
+    {
+      "results": [
+        {
+          "tokens": [
+            {
+              "written": "今日",
+              "confidence": 1.0,
+              "starttime": 48,
+              "endtime": 432,
+              "spoken": "きょう"
+            },
+            {
+              "written": "は",
+              "confidence": 1.0,
+              "starttime": 432,
+              "endtime": 608,
+              "spoken": "は"
+            },
+            {
+              "written": "新しい",
+              "confidence": 1.0,
+              "starttime": 608,
+              "endtime": 1328,
+              "spoken": "あたらしい"
+            },
+            {
+              "written": "音声",
+              "confidence": 1.0,
+              "starttime": 1328,
+              "endtime": 1824,
+              "spoken": "おんせい"
+            },
+            {
+              "written": "システム",
+              "confidence": 1.0,
+              "starttime": 1824,
+              "endtime": 2432,
+              "spoken": "しすてむ"
+            },
+            {
+              "written": "の",
+              "confidence": 1.0,
+              "starttime": 2432,
+              "endtime": 2560,
+              "spoken": "の"
+            },
+            {
+              "written": "テスト",
+              "confidence": 1.0,
+              "starttime": 2560,
+              "endtime": 3008,
+              "spoken": "てすと"
+            },
+            {
+              "written": "押し",
+              "confidence": 0.86,
+              "starttime": 3008,
+              "endtime": 3280,
+              "spoken": "おし"
+            },
+            {
+              "written": "て",
+              "confidence": 1.0,
+              "starttime": 3280,
+              "endtime": 3424,
+              "spoken": "て"
+            },
+            {
+              "written": "います",
+              "confidence": 0.9,
+              "starttime": 3424,
+              "endtime": 4000,
+              "spoken": "います"
+            },
+            {
+              "written": "。",
+              "confidence": 0.81,
+              "starttime": 4000,
+              "endtime": 4240,
+              "spoken": "_"
+            },
+            {
+              "written": "うまく",
+              "confidence": 0.82,
+              "starttime": 4240,
+              "endtime": 4944,
+              "spoken": "うまく"
+            },
+            {
+              "written": "動く",
+              "confidence": 1.0,
+              "starttime": 4944,
+              "endtime": 5296,
+              "spoken": "うごく"
+            },
+            {
+              "written": "か",
+              "confidence": 1.0,
+              "starttime": 5296,
+              "endtime": 5440,
+              "spoken": "か"
+            },
+            {
+              "written": "どう",
+              "confidence": 1.0,
+              "starttime": 5440,
+              "endtime": 5728,
+              "spoken": "どう"
+            },
+            {
+              "written": "か",
+              "confidence": 1.0,
+              "starttime": 5728,
+              "endtime": 6064,
+              "spoken": "か"
+            },
+            {
+              "written": "、",
+              "confidence": 0.72,
+              "starttime": 6224,
+              "endtime": 6304,
+              "spoken": "_"
+            },
+            {
+              "written": "少し",
+              "confidence": 0.98,
+              "starttime": 6304,
+              "endtime": 6832,
+              "spoken": "すこし"
+            },
+            {
+              "written": "ドキドキ",
+              "confidence": 1.0,
+              "starttime": 6832,
+              "endtime": 7440,
+              "spoken": "どきどき"
+            },
+            {
+              "written": "します",
+              "confidence": 1.0,
+              "starttime": 7440,
+              "endtime": 7824,
+              "spoken": "します"
+            },
+            {
+              "written": "ね",
+              "confidence": 1.0,
+              "starttime": 7824,
+              "endtime": 8144,
+              "spoken": "ね"
+            },
+            {
+              "written": "。",
+              "confidence": 0.55,
+              "starttime": 8272,
+              "endtime": 8336,
+              "spoken": "_"
+            },
+            {
+              "written": "もし",
+              "confidence": 1.0,
+              "starttime": 8336,
+              "endtime": 8720,
+              "spoken": "もし"
+            },
+            {
+              "written": "感情",
+              "confidence": 0.74,
+              "starttime": 8720,
+              "endtime": 9264,
+              "spoken": "かんじょう"
+            },
+            {
+              "written": "が",
+              "confidence": 0.48,
+              "starttime": 9264,
+              "endtime": 9424,
+              "spoken": "が"
+            },
+            {
+              "written": "ちゃんと",
+              "confidence": 1.0,
+              "starttime": 9424,
+              "endtime": 9872,
+              "spoken": "ちゃんと"
+            },
+            {
+              "written": "取れ",
+              "confidence": 0.69,
+              "starttime": 9872,
+              "endtime": 10160,
+              "spoken": "とれ"
+            },
+            {
+              "written": "たら",
+              "confidence": 1.0,
+              "starttime": 10160,
+              "endtime": 10592,
+              "spoken": "たら"
+            },
+            {
+              "written": "とても",
+              "confidence": 1.0,
+              "starttime": 10800,
+              "endtime": 11312,
+              "spoken": "とても"
+            },
+            {
+              "written": "嬉しい",
+              "confidence": 1.0,
+              "starttime": 11312,
+              "endtime": 11824,
+              "spoken": "うれしい"
+            },
+            {
+              "written": "です",
+              "confidence": 1.0,
+              "starttime": 11824,
+              "endtime": 12288,
+              "spoken": "です"
+            },
+            {
+              "written": "。",
+              "confidence": 0.75,
+              "starttime": 12288,
+              "endtime": 12864,
+              "spoken": "_"
+            },
+            {
+              "written": "さあ",
+              "confidence": 1.0,
+              "starttime": 12864,
+              "endtime": 13616,
+              "spoken": "さあ"
+            },
+            {
+              "written": "、",
+              "confidence": 1.0,
+              "starttime": 13616,
+              "endtime": 13840,
+              "spoken": "_"
+            },
+            {
+              "written": "結果",
+              "confidence": 1.0,
+              "starttime": 13840,
+              "endtime": 14448,
+              "spoken": "けっか"
+            },
+            {
+              "written": "は",
+              "confidence": 1.0,
+              "starttime": 14448,
+              "endtime": 14608,
+              "spoken": "は"
+            },
+            {
+              "written": "どう",
+              "confidence": 1.0,
+              "starttime": 14608,
+              "endtime": 14864,
+              "spoken": "どう"
+            },
+            {
+              "written": "なる",
+              "confidence": 1.0,
+              "starttime": 14864,
+              "endtime": 15152,
+              "spoken": "なる"
+            },
+            {
+              "written": "でしょうか？",
+              "confidence": 1.0,
+              "starttime": 15152,
+              "endtime": 16144,
+              "spoken": "でしょうか_"
+            }
+          ],
+          "confidence": 0.992,
+          "starttime": 0,
+          "endtime": 16144,
+          "tags": [],
+          "rulename": "",
+          "text": "今日は新しい音声システムのテスト押しています。うまく動くかどうか、少しドキドキしますね。もし感情がちゃんと取れたらとても嬉しいです。さあ、結果はどうなるでしょうか？"
+        }
+      ],
+      "text": "今日は新しい音声システムのテスト押しています。うまく動くかどうか、少しドキドキしますね。もし感情がちゃんと取れたらとても嬉しいです。さあ、結果はどうなるでしょうか？"
+    },
+    {
+      "results": [
+        {
+          "tokens": [
+            {
+              "written": "楽しみ",
+              "confidence": 1.0,
+              "starttime": 16230,
+              "endtime": 16870,
+              "spoken": "たのしみ"
+            },
+            {
+              "written": "に",
+              "confidence": 1.0,
+              "starttime": 16870,
+              "endtime": 17014,
+              "spoken": "に"
+            },
+            {
+              "written": "待ち",
+              "confidence": 1.0,
+              "starttime": 17014,
+              "endtime": 17334,
+              "spoken": "まち"
+            },
+            {
+              "written": "ましょう",
+              "confidence": 1.0,
+              "starttime": 17334,
+              "endtime": 17910,
+              "spoken": "ましょう"
+            },
+            {
+              "written": "。",
+              "confidence": 0.63,
+              "starttime": 17910,
+              "endtime": 17942,
+              "spoken": "_"
+            }
+          ],
+          "confidence": 1.0,
+          "starttime": 16150,
+          "endtime": 17942,
+          "tags": [],
+          "rulename": "",
+          "text": "楽しみに待ちましょう。"
+        }
+      ],
+      "text": "楽しみに待ちましょう。"
+    }
+  ],
+  "utteranceid": "(redacted)",
+  "text": "今日は新しい音声システムのテスト押しています。うまく動くかどうか、少しドキドキしますね。もし感情がちゃんと取れたらとても嬉しいです。さあ、結果はどうなるでしょうか？楽しみに待ちましょう。",
+  "code": "",
+  "message": "",
+  "sentiment_analysis": {
+    "segments": [
+      {
+        "starttime": 180,
+        "endtime": 1098,
+        "energy": 63,
+        "content": 0,
+        "upset": 0,
+        "aggression": 20,
+        "stress": 0,
+        "uncertainty": 6,
+        "excitement": 30,
+        "concentration": 10,
+        "emo_cog": 373,
+        "hesitation": 14,
+        "brain_power": 53,
+        "embarrassment": 0,
+        "intensive_thinking": 0,
+        "imagination_activity": 0,
+        "extreme_emotion": 14,
+        "passionate": 3,
+        "atmosphere": 3,
+        "anticipation": 88,
+        "dissatisfaction": 0,
+        "confidence": 24
+      },
+      {
+        "starttime": 1098,
+        "endtime": 1636,
+        "energy": 59,
+        "content": 0,
+        "upset": 0,
+        "aggression": 19,
+        "stress": 0,
+        "uncertainty": 7,
+        "excitement": 30,
+        "concentration": 77,
+        "emo_cog": 401,
+        "hesitation": 22,
+        "brain_power": 65,
+        "embarrassment": 0,
+        "intensive_thinking": 0,
+        "imagination_activity": 0,
+        "extreme_emotion": 22,
+        "passionate": 0,
+        "atmosphere": 4,
+        "anticipation": 87,
+        "dissatisfaction": 0,
+        "confidence": 23
+      },
+      {
+        "starttime": 2175,
+        "endtime": 2873,
+        "energy": 39,
+        "content": 0,
+        "upset": 0,
+        "aggression": 10,
+        "stress": 0,
+        "uncertainty": 9,
+        "excitement": 24,
+        "concentration": 100,
+        "emo_cog": 207,
+        "hesitation": 17,
+        "brain_power": 46,
+        "embarrassment": 0,
+        "intensive_thinking": 0,
+        "imagination_activity": 0,
+        "extreme_emotion": 12,
+        "passionate": 0,
+        "atmosphere": 5,
+        "anticipation": 100,
+        "dissatisfaction": 0,
+        "confidence": 21
+      },
+      {
+        "starttime": 3332,
+        "endtime": 3851,
+        "energy": 36,
+        "content": 0,
+        "upset": 0,
+        "aggression": 9,
+        "stress": 0,
+        "uncertainty": 8,
+        "excitement": 23,
+        "concentration": 0,
+        "emo_cog": 235,
+        "hesitation": 19,
+        "brain_power": 44,
+        "embarrassment": 0,
+        "intensive_thinking": 0,
+        "imagination_activity": 0,
+        "extreme_emotion": 9,
+        "passionate": 3,
+        "atmosphere": 9,
+        "anticipation": 68,
+        "dissatisfaction": 0,
+        "confidence": 22
+      },
+      {
+        "starttime": 5328,
+        "endtime": 5807,
+        "energy": 78,
+        "content": 0,
+        "upset": 0,
+        "aggression": 24,
+        "stress": 0,
+        "uncertainty": 5,
+        "excitement": 30,
+        "concentration": 0,
+        "emo_cog": 393,
+        "hesitation": 11,
+        "brain_power": 55,
+        "embarrassment": 14,
+        "intensive_thinking": 0,
+        "imagination_activity": 0,
+        "extreme_emotion": 13,
+        "passionate": 1,
+        "atmosphere": 7,
+        "anticipation": 42,
+        "dissatisfaction": 0,
+        "confidence": 25
+      },
+      {
+        "starttime": 6864,
+        "endtime": 7423,
+        "energy": 51,
+        "content": 0,
+        "upset": 0,
+        "aggression": 16,
+        "stress": 0,
+        "uncertainty": 7,
+        "excitement": 29,
+        "concentration": 0,
+        "emo_cog": 317,
+        "hesitation": 19,
+        "brain_power": 50,
+        "embarrassment": 18,
+        "intensive_thinking": 0,
+        "imagination_activity": 0,
+        "extreme_emotion": 13,
+        "passionate": 4,
+        "atmosphere": 6,
+        "anticipation": 30,
+        "dissatisfaction": 0,
+        "confidence": 23
+      },
+      {
+        "starttime": 9039,
+        "endtime": 9518,
+        "energy": 100,
+        "content": 0,
+        "upset": 0,
+        "aggression": 30,
+        "stress": 0,
+        "uncertainty": 5,
+        "excitement": 30,
+        "concentration": 0,
+        "emo_cog": 438,
+        "hesitation": 12,
+        "brain_power": 51,
+        "embarrassment": 30,
+        "intensive_thinking": 0,
+        "imagination_activity": 0,
+        "extreme_emotion": 18,
+        "passionate": 1,
+        "atmosphere": 6,
+        "anticipation": 33,
+        "dissatisfaction": 0,
+        "confidence": 25
+      },
+      {
+        "starttime": 9518,
+        "endtime": 10616,
+        "energy": 100,
+        "content": 0,
+        "upset": 0,
+        "aggression": 30,
+        "stress": 0,
+        "uncertainty": 5,
+        "excitement": 30,
+        "concentration": 3,
+        "emo_cog": 442,
+        "hesitation": 19,
+        "brain_power": 62,
+        "embarrassment": 1,
+        "intensive_thinking": 0,
+        "imagination_activity": 0,
+        "extreme_emotion": 16,
+        "passionate": 2,
+        "atmosphere": 13,
+        "anticipation": 47,
+        "dissatisfaction": 0,
+        "confidence": 25
+      },
+      {
+        "starttime": 10875,
+        "endtime": 11634,
+        "energy": 74,
+        "content": 0,
+        "upset": 0,
+        "aggression": 21,
+        "stress": 0,
+        "uncertainty": 6,
+        "excitement": 27,
+        "concentration": 0,
+        "emo_cog": 307,
+        "hesitation": 15,
+        "brain_power": 47,
+        "embarrassment": 7,
+        "intensive_thinking": 0,
+        "imagination_activity": 0,
+        "extreme_emotion": 13,
+        "passionate": 2,
+        "atmosphere": 12,
+        "anticipation": 48,
+        "dissatisfaction": 0,
+        "confidence": 24
+      },
+      {
+        "starttime": 11634,
+        "endtime": 12132,
+        "energy": 92,
+        "content": 0,
+        "upset": 0,
+        "aggression": 28,
+        "stress": 0,
+        "uncertainty": 5,
+        "excitement": 30,
+        "concentration": 0,
+        "emo_cog": 477,
+        "hesitation": 24,
+        "brain_power": 69,
+        "embarrassment": 28,
+        "intensive_thinking": 0,
+        "imagination_activity": 0,
+        "extreme_emotion": 18,
+        "passionate": 0,
+        "atmosphere": 11,
+        "anticipation": 23,
+        "dissatisfaction": 0,
+        "confidence": 25
+      },
+      {
+        "starttime": 12931,
+        "endtime": 13370,
+        "energy": 60,
+        "content": 0,
+        "upset": 0,
+        "aggression": 19,
+        "stress": 0,
+        "uncertainty": 6,
+        "excitement": 30,
+        "concentration": 0,
+        "emo_cog": 308,
+        "hesitation": 19,
+        "brain_power": 55,
+        "embarrassment": 7,
+        "intensive_thinking": 0,
+        "imagination_activity": 0,
+        "extreme_emotion": 13,
+        "passionate": 2,
+        "atmosphere": 15,
+        "anticipation": 3,
+        "dissatisfaction": 0,
+        "confidence": 24
+      },
+      {
+        "starttime": 14308,
+        "endtime": 15405,
+        "energy": 94,
+        "content": 0,
+        "upset": 0,
+        "aggression": 28,
+        "stress": 0,
+        "uncertainty": 5,
+        "excitement": 30,
+        "concentration": 0,
+        "emo_cog": 500,
+        "hesitation": 12,
+        "brain_power": 59,
+        "embarrassment": 30,
+        "intensive_thinking": 0,
+        "imagination_activity": 0,
+        "extreme_emotion": 18,
+        "passionate": 2,
+        "atmosphere": 20,
+        "anticipation": 10,
+        "dissatisfaction": 0,
+        "confidence": 25
+      },
+      {
+        "starttime": 16662,
+        "endtime": 17261,
+        "energy": 77,
+        "content": 0,
+        "upset": 0,
+        "aggression": 23,
+        "stress": 0,
+        "uncertainty": 7,
+        "excitement": 30,
+        "concentration": 97,
+        "emo_cog": 389,
+        "hesitation": 18,
+        "brain_power": 65,
+        "embarrassment": 0,
+        "intensive_thinking": 0,
+        "imagination_activity": 0,
+        "extreme_emotion": 17,
+        "passionate": 0,
+        "atmosphere": 20,
+        "anticipation": 100,
+        "dissatisfaction": 0,
+        "confidence": 23
+      },
+      {
+        "starttime": 17261,
+        "endtime": 17939,
+        "energy": 85,
+        "content": 0,
+        "upset": 0,
+        "aggression": 25,
+        "stress": 0,
+        "uncertainty": 6,
+        "excitement": 30,
+        "concentration": 0,
+        "emo_cog": 313,
+        "hesitation": 17,
+        "brain_power": 52,
+        "embarrassment": 28,
+        "intensive_thinking": 0,
+        "imagination_activity": 0,
+        "extreme_emotion": 13,
+        "passionate": 0,
+        "atmosphere": 17,
+        "anticipation": 28,
+        "dissatisfaction": 0,
+        "confidence": 24
+      }
+    ]
+  }
+}
