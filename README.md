@@ -34,7 +34,10 @@ python -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 ```
 
-- キー注入（`--output type`）には [ydotool](https://github.com/ReimuNotMoe/ydotool) が必要（Wayland / X11 両対応）
+- キー注入（`--output type`）には [ydotool](https://github.com/ReimuNotMoe/ydotool)（Wayland / X11 両対応、要デーモン）
+  または [wtype](https://github.com/atx/wtype)（wlroots 系 Wayland 用、デーモン不要）が必要。両方あれば ydotool を優先
+- キー注入先では **IME を直接入力モード（日本語変換オフ）にする**。koe-fep は変換済みの
+  テキストを送るため、IME を経由すると変換中状態になってしまう（koe-fep が IME の代わり）
 - マイク取り込みには PortAudio と、PipeWire 環境では ALSA プラグインが必要
   （`sudo apt install libportaudio2 pipewire-alsa`。後者が無いと ALSA の既定デバイスに
   入力が現れず、マイクを掴めないことがある）

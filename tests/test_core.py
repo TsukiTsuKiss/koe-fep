@@ -2,6 +2,8 @@
 
 import json
 
+import pytest
+
 from koe_fep.engines.amivoice import final_text, parse_event, start_command
 from koe_fep.engine import EngineConfig
 from koe_fep.outputs import match_command
@@ -62,3 +64,24 @@ def test_match_command_normalizes_punctuation() -> None:
     assert match_command("そうしん。") == "enter"
     assert match_command("送信") == "enter"
     assert match_command("こんにちは") is None
+
+
+def test_type_output_backend_detection(monkeypatch) -> None:
+    import koe_fep.outputs.typer as typer_mod
+
+    monkeypatch.setattr(
+        typer_mod.shutil, "which",
+        lambda name: "/usr/bin/ydotool" if name == "ydotool" else None,
+    )
+    assert typer_mod.TypeOutput()._backend == "ydotool"
+
+    # ydotool が無ければ wtype にフォールバックする
+    monkeypatch.setattr(
+        typer_mod.shutil, "which",
+        lambda name: "/usr/bin/wtype" if name == "wtype" else None,
+    )
+    assert typer_mod.TypeOutput()._backend == "wtype"
+
+    monkeypatch.setattr(typer_mod.shutil, "which", lambda name: None)
+    with pytest.raises(RuntimeError):
+        typer_mod.TypeOutput()
