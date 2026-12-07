@@ -8,7 +8,7 @@ import sys
 
 from koe_fep import VERSION
 from koe_fep.engine import EngineConfig, create_recognizer
-from koe_fep.outputs import create_output
+from koe_fep.outputs import DEFAULT_CLEAR_WORDS, DEFAULT_ENTER_WORDS, build_commands, create_output
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -29,29 +29,43 @@ def build_parser() -> argparse.ArgumentParser:
         help="単語登録リスト。『表記 読み』を | で区切る（例: 'こえFEP こええふいーぴー|MyPedia まいぺでぃあ'）",
     )
     parser.add_argument("--profile-id", default="", help="AmiVoice のプロファイル ID（サーバ保存のユーザー辞書）")
+    parser.add_argument(
+        "--cmd-enter", default=DEFAULT_ENTER_WORDS,
+        help=f"Enter を送る音声コマンド語（カンマ区切りで差し替え。既定: '{DEFAULT_ENTER_WORDS}'。"
+             "例: 'エンター' や '改行'。独自の語は認識が揺れる場合 --words での単語登録も検討）",
+    )
+    parser.add_argument(
+        "--cmd-clear", default=DEFAULT_CLEAR_WORDS,
+        help=f"未送信分を全消去する音声コマンド語（カンマ区切りで差し替え。既定: '{DEFAULT_CLEAR_WORDS}'）",
+    )
     parser.add_argument("--version", action="version", version=f"koe-fep {VERSION}")
     return parser
 
 
-# 音声コマンド語の単語登録。「もとい」は素の認識では「元井」「また」に化けるため常に登録する
-COMMAND_WORDS = "もとい もとい"
+# 「もとい」は素の認識では「元井」「また」に化けるため、コマンド語彙に含まれる場合は常に登録する
+MOTOI_WORD = "もとい もとい"
 
 
-def build_profile_words(user_words: str) -> str:
-    """ユーザー指定の単語登録リストにコマンド語を加える。"""
-    return f"{user_words}|{COMMAND_WORDS}" if user_words else COMMAND_WORDS
+def build_profile_words(user_words: str, commands: dict[str, str] | None = None) -> str:
+    """ユーザー指定の単語登録リストに、必要なコマンド語の登録を加える。"""
+    needs_motoi = commands is None or "もとい" in commands
+    parts = [p for p in (user_words, MOTOI_WORD if needs_motoi else "") if p]
+    return "|".join(parts)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    commands = build_commands(args.cmd_enter, args.cmd_clear)
     extras = {}
     if args.profile_id:
         extras["profileId"] = args.profile_id
-    extras["profileWords"] = build_profile_words(args.words)
+    profile_words = build_profile_words(args.words, commands)
+    if profile_words:
+        extras["profileWords"] = profile_words
     config = EngineConfig(api_key=os.environ.get("AMIVOICE_API_KEY", ""), extras=extras)
     try:
         recognizer = create_recognizer(args.engine, config)
-        output = create_output(args.output)
+        output = create_output(args.output, commands)
     except (ValueError, RuntimeError) as exc:
         print(f"エラー: {exc}", file=sys.stderr)
         return 1

@@ -20,18 +20,19 @@ BACKSPACE_KEY = "14"  # Linux input event code: KEY_BACKSPACE
 
 
 class TypeOutput:
-    def __init__(self) -> None:
+    def __init__(self, commands: dict[str, str] | None = None) -> None:
         if shutil.which("ydotool"):
             self._backend = "ydotool"
         elif shutil.which("wtype"):
             self._backend = "wtype"
         else:
             raise RuntimeError("ydotool / wtype が見つかりません（--output type に必要）")
+        self._commands = commands
         # 最後の Enter 以降に打ち込んだ文字数。「もとい」の全消去に使う
         self._pending_chars = 0
 
     def emit(self, text: str) -> None:
-        command = match_command(text)
+        command = match_command(text, self._commands)
         if command == "enter":
             self._key_enter()
             self._pending_chars = 0

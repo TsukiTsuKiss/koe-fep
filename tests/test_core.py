@@ -82,9 +82,25 @@ def test_match_command_normalizes_punctuation() -> None:
 
 def test_build_profile_words_always_registers_command_words() -> None:
     from koe_fep.cli import build_profile_words
+    from koe_fep.outputs import build_commands
 
     assert build_profile_words("") == "もとい もとい"
     assert build_profile_words("こえFEP こええふいーぴー") == "こえFEP こええふいーぴー|もとい もとい"
+    # 「もとい」を使わない語彙に差し替えた場合は登録しない
+    custom = build_commands("エンター", "取り消し")
+    assert build_profile_words("", custom) == ""
+    assert build_profile_words("a b", custom) == "a b"
+
+
+def test_build_commands_custom_vocabulary() -> None:
+    from koe_fep.outputs import build_commands, match_command
+
+    custom = build_commands("エンター,改行", "もとい")
+    assert match_command("エンター。", custom) == "enter"
+    assert match_command("改行", custom) == "enter"
+    assert match_command("もとい", custom) == "clear"
+    # 差し替え後は既定語は反応しない
+    assert match_command("そうしん", custom) is None
 
 
 def test_type_output_motoi_clears_unsent_chars(monkeypatch) -> None:
