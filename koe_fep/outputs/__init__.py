@@ -12,7 +12,7 @@ class Output(Protocol):
 # 音声コマンドの既定語彙（正規化後の完全一致で判定。単独発話＝操作、文中＝本文）。
 # CLI の --cmd-enter / --cmd-clear で差し替えられる（例: 'エンター' や '改行'）。
 # コマンド語の誤認識は AmiVoice の単語登録で抑える
-DEFAULT_ENTER_WORDS = "そうしん,送信"
+DEFAULT_ENTER_WORDS = "そうしん,送信,どうぞ"
 DEFAULT_CLEAR_WORDS = "もとい,キャンセル"
 
 
