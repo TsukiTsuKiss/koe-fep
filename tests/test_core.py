@@ -130,6 +130,34 @@ def test_type_output_motoi_clears_unsent_chars(monkeypatch) -> None:
     assert not any("BackSpace" in c for c in calls[4:])
 
 
+def test_stdout_confirm_buffers_until_enter(capsys) -> None:
+    from koe_fep.outputs.stdout import StdoutOutput
+
+    out = StdoutOutput(buffered=True)
+    out.emit("こんにちは")
+    out.emit("テストです")
+    assert capsys.readouterr().out == ""  # 確定前は何も出さない
+    out.emit("そうしん")
+    assert capsys.readouterr().out == "こんにちはテストです\n"
+    out.emit("そうしん")  # 空バッファでは何も出さない
+    assert capsys.readouterr().out == ""
+
+    out.emit("消される文")
+    out.emit("もとい")  # バッファを破棄
+    out.emit("残る文")
+    out.emit("送信")
+    assert capsys.readouterr().out == "残る文\n"
+
+
+def test_stdout_immediate_mode_prints_everything(capsys) -> None:
+    from koe_fep.outputs.stdout import StdoutOutput
+
+    out = StdoutOutput()
+    out.emit("こんにちは")
+    out.emit("もとい")  # 既定ではコマンド語もそのまま出力（従来互換）
+    assert capsys.readouterr().out == "こんにちは\nもとい\n"
+
+
 def test_type_output_backend_detection(monkeypatch) -> None:
     import koe_fep.outputs.typer as typer_mod
 

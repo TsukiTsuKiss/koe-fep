@@ -25,6 +25,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--no-vad", action="store_true", help="VAD ゲートを使わず常時送信する（無償枠に注意）")
     parser.add_argument(
+        "--confirm", action="store_true",
+        help="stdout を確定方式にする: 発話を溜めて「そうしん」で1行にまとめて出力、「もとい」で破棄",
+    )
+    parser.add_argument(
         "--words", default="",
         help="単語登録リスト。『表記 読み』を | で区切る（例: 'こえFEP こええふいーぴー|MyPedia まいぺでぃあ'）",
     )
@@ -65,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     config = EngineConfig(api_key=os.environ.get("AMIVOICE_API_KEY", ""), extras=extras)
     try:
         recognizer = create_recognizer(args.engine, config)
-        output = create_output(args.output, commands)
+        output = create_output(args.output, commands, confirm=args.confirm)
     except (ValueError, RuntimeError) as exc:
         print(f"エラー: {exc}", file=sys.stderr)
         return 1

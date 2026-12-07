@@ -46,11 +46,15 @@ def match_command(text: str, commands: dict[str, str] | None = None) -> str | No
     return (commands if commands is not None else COMMANDS).get(normalize(text))
 
 
-def create_output(name: str, commands: dict[str, str] | None = None) -> "Output":
+def create_output(
+    name: str,
+    commands: dict[str, str] | None = None,
+    confirm: bool = False,
+) -> "Output":
     if name == "stdout":
         from koe_fep.outputs.stdout import StdoutOutput
 
-        return StdoutOutput()
+        return StdoutOutput(commands, buffered=confirm)
     if name == "type":
         from koe_fep.outputs.typer import TypeOutput
 

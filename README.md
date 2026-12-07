@@ -27,6 +27,9 @@ koe-fep --output type --words "こえFEP こええふいーぴー|MyPedia まい
 
 # 確定テキストを標準出力へ（シェルパイプ）
 koe-fep --output stdout
+
+# 確定方式: 発話を溜めて「そうしん」で1行にまとめて出力、「もとい」で破棄
+koe-fep --output stdout --confirm
 ```
 
 - 「そうしん」と話すと Enter を送る（音声コマンド。誤認識は AmiVoice の単語登録で抑える）
