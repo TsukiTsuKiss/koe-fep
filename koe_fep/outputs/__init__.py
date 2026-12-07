@@ -13,6 +13,7 @@ class Output(Protocol):
 COMMANDS = {
     "そうしん": "enter",
     "送信": "enter",
+    "もとい": "clear",  # 未送信の入力を全消去（type モード。素の認識では化けるため単語登録が前提）
 }
 
 

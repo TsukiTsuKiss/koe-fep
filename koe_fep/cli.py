@@ -33,13 +33,21 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+# 音声コマンド語の単語登録。「もとい」は素の認識では「元井」「また」に化けるため常に登録する
+COMMAND_WORDS = "もとい もとい"
+
+
+def build_profile_words(user_words: str) -> str:
+    """ユーザー指定の単語登録リストにコマンド語を加える。"""
+    return f"{user_words}|{COMMAND_WORDS}" if user_words else COMMAND_WORDS
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     extras = {}
     if args.profile_id:
         extras["profileId"] = args.profile_id
-    if args.words:
-        extras["profileWords"] = args.words
+    extras["profileWords"] = build_profile_words(args.words)
     config = EngineConfig(api_key=os.environ.get("AMIVOICE_API_KEY", ""), extras=extras)
     try:
         recognizer = create_recognizer(args.engine, config)

@@ -75,7 +75,42 @@ def test_vad_gate_preroll_not_duplicated_within_utterance() -> None:
 def test_match_command_normalizes_punctuation() -> None:
     assert match_command("そうしん。") == "enter"
     assert match_command("送信") == "enter"
+    assert match_command("もとい。") == "clear"
     assert match_command("こんにちは") is None
+    assert match_command("メールを送信") is None  # 文中のコマンド語は発動しない
+
+
+def test_build_profile_words_always_registers_command_words() -> None:
+    from koe_fep.cli import build_profile_words
+
+    assert build_profile_words("") == "もとい もとい"
+    assert build_profile_words("こえFEP こええふいーぴー") == "こえFEP こええふいーぴー|もとい もとい"
+
+
+def test_type_output_motoi_clears_unsent_chars(monkeypatch) -> None:
+    import koe_fep.outputs.typer as typer_mod
+
+    monkeypatch.setattr(
+        typer_mod.shutil, "which",
+        lambda name: "/usr/bin/wtype" if name == "wtype" else None,
+    )
+    calls: list[list[str]] = []
+    monkeypatch.setattr(typer_mod.subprocess, "run", lambda cmd, check: calls.append(list(cmd)))
+
+    out = typer_mod.TypeOutput()
+    out.emit("こんにちは")  # 5文字
+    out.emit("テスト")  # 3文字
+    out.emit("もとい")
+    assert calls[-1].count("BackSpace") == 8  # 未送信分を全消去
+
+    out.emit("もとい")  # 空の状態では何も送らない
+    assert len(calls) == 3
+
+    out.emit("やあ")  # 2文字
+    out.emit("そうしん")  # Enter でカウンタがリセットされる
+    out.emit("もとい")  # リセット後は消すものがない
+    assert "Return" in calls[-1]
+    assert not any("BackSpace" in c for c in calls[4:])
 
 
 def test_type_output_backend_detection(monkeypatch) -> None:

@@ -16,6 +16,7 @@ import subprocess
 from koe_fep.outputs import match_command
 
 ENTER_KEY = "28"  # Linux input event code: KEY_ENTER
+BACKSPACE_KEY = "14"  # Linux input event code: KEY_BACKSPACE
 
 
 class TypeOutput:
@@ -26,22 +27,42 @@ class TypeOutput:
             self._backend = "wtype"
         else:
             raise RuntimeError("ydotool / wtype が見つかりません（--output type に必要）")
+        # 最後の Enter 以降に打ち込んだ文字数。「もとい」の全消去に使う
+        self._pending_chars = 0
 
     def emit(self, text: str) -> None:
         command = match_command(text)
         if command == "enter":
             self._key_enter()
+            self._pending_chars = 0
+            return
+        if command == "clear":
+            self._clear_pending()
             return
         if self._backend == "ydotool":
             subprocess.run(["ydotool", "type", "--", text], check=True)
         else:
             subprocess.run(self._wtype_prefix() + ["-d", "20", text], check=True)
+        self._pending_chars += len(text)
 
     def _key_enter(self) -> None:
         if self._backend == "ydotool":
             subprocess.run(["ydotool", "key", f"{ENTER_KEY}:1", f"{ENTER_KEY}:0"], check=True)
         else:
             subprocess.run(self._wtype_prefix() + ["-k", "Return"], check=True)
+
+    def _clear_pending(self) -> None:
+        """「もとい」: 未送信分（最後の Enter 以降に打った文字）を BackSpace で全消去する。"""
+        count = self._pending_chars
+        if count <= 0:
+            return
+        if self._backend == "ydotool":
+            keys = [f"{BACKSPACE_KEY}:1", f"{BACKSPACE_KEY}:0"] * count
+            subprocess.run(["ydotool", "key", *keys], check=True)
+        else:
+            backspaces = ["-k", "BackSpace"] * count
+            subprocess.run(self._wtype_prefix() + backspaces, check=True)
+        self._pending_chars = 0
 
     @staticmethod
     def _wtype_prefix() -> list[str]:
