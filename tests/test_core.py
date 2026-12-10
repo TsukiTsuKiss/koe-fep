@@ -139,6 +139,38 @@ def test_async_amivoice_posts_wav_polls_and_returns_sentiment(monkeypatch) -> No
     assert requests[1].full_url.endswith("/job-1")
 
 
+def test_async_amivoice_measures_submission_and_polling(monkeypatch) -> None:
+    import koe_fep.engines.amivoice_async as async_mod
+
+    clock = [0.0]
+    responses = iter([
+        (0.4, {"sessionid": "job-1"}),
+        (0.2, {"status": "queued"}),
+        (0.3, {"status": "completed", "text": "こんにちは"}),
+    ])
+
+    def fake_request(self, request):
+        elapsed, response = next(responses)
+        clock[0] += elapsed
+        return response
+
+    def fake_sleep(seconds):
+        clock[0] += seconds
+
+    monkeypatch.setattr(async_mod.time, "perf_counter", lambda: clock[0])
+    monkeypatch.setattr(async_mod.time, "sleep", fake_sleep)
+    monkeypatch.setattr(async_mod.AmiVoiceAsyncRecognizer, "_request_json", fake_request)
+    recognizer = async_mod.AmiVoiceAsyncRecognizer(EngineConfig(api_key="KEY"))
+    timing = recognizer.recognize(b"\x00\x00").timing
+
+    assert timing is not None
+    assert timing.submission_seconds == pytest.approx(0.4)
+    assert timing.polling_seconds == pytest.approx(2.5)
+    assert timing.polling_request_seconds == pytest.approx(0.5)
+    assert timing.polling_sleep_seconds == pytest.approx(2.0)
+    assert timing.polling_requests == 2
+
+
 def test_async_amivoice_extracts_nested_result_segments() -> None:
     from koe_fep.engines.amivoice_async import _recognized_text
 
@@ -161,10 +193,11 @@ def test_async_cli_rejects_no_vad(capsys) -> None:
     assert "--no-vad と併用できません" in capsys.readouterr().err
 
 
-def test_async_cli_emits_recognition_and_sentiment_values(monkeypatch, capsys) -> None:
+@pytest.mark.parametrize("show_timing", [False, True])
+def test_async_cli_emits_recognition_and_sentiment_values(monkeypatch, capsys, show_timing) -> None:
     import koe_fep.audio as audio_mod
     import koe_fep.cli as cli_mod
-    from koe_fep.engine import RecognitionResult
+    from koe_fep.engine import RecognitionResult, RecognitionTiming
 
     loud = (1000).to_bytes(2, "little", signed=True) * 160
     silent = b"\x00\x00" * 160
@@ -181,6 +214,7 @@ def test_async_cli_emits_recognition_and_sentiment_values(monkeypatch, capsys) -
             return RecognitionResult(
                 "こんにちは",
                 ({"starttime": 0, "endtime": 1000, "energy": 36, "content": 1.5},),
+                RecognitionTiming(0.4, 2.5, 0.5, 2.0, 2),
             )
 
     def fake_create_recognizer(engine: str, config) -> FakeRecognizer:
@@ -190,11 +224,22 @@ def test_async_cli_emits_recognition_and_sentiment_values(monkeypatch, capsys) -
 
     monkeypatch.setattr(cli_mod, "create_utterance_recognizer", fake_create_recognizer)
 
-    assert cli_mod.main(["--engine", "amivoice-async", "--output", "stdout"]) == 0
+    args = ["--engine", "amivoice-async", "--output", "stdout"]
+    if show_timing:
+        args.append("--timing")
+    assert cli_mod.main(args) == 0
     captured = capsys.readouterr()
     assert captured.out == "こんにちは\n"
     assert "感情分析 1 セグメント" in captured.err
     assert "ESAS[1] 0-1000ms: content=1.5, energy=36" in captured.err
+    assert ("ジョブ登録=0.40秒 完了待ち=2.50秒 （確認2回・通信=0.50秒・待機=2.00秒）" in captured.err) == show_timing
+
+
+def test_timing_requires_async_engine(capsys) -> None:
+    from koe_fep.cli import main
+
+    assert main(["--timing"]) == 1
+    assert "--timing は --engine amivoice-async が必要です" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("code, expected_return", [("o", 0), ("-", 1)])
@@ -238,6 +283,51 @@ def test_async_cli_continues_only_after_rejected_utterance(
         assert len(requests) == 1
 
 
+@pytest.mark.parametrize(
+    "error_message, rejected",
+    [
+        (
+            "ERROR: Failed to transcribe in recognition process - amineth_result=0, "
+            "amineth_code='o', amineth_message='recognition result is rejected because confidence is below the threshold'",
+            True,
+        ),
+        ("ERROR: Failed to transcribe - amineth_code='other', amineth_message='failed'", False),
+        ("ERROR: internal server failure", False),
+    ],
+)
+def test_async_cli_handles_job_rejections_without_hiding_other_errors(
+    monkeypatch, capsys, error_message: str, rejected: bool
+) -> None:
+    import koe_fep.audio as audio_mod
+    import koe_fep.cli as cli_mod
+    from koe_fep.engines.amivoice_async import AmiVoiceAsyncRecognizer
+
+    loud = (1000).to_bytes(2, "little", signed=True) * 160
+    silent = b"\x00\x00" * 160
+    monkeypatch.setenv("AMIVOICE_API_KEY", "test-key")
+    monkeypatch.setattr(
+        audio_mod, "microphone_chunks",
+        lambda sample_rate: iter([loud, *([silent] * 10), loud, *([silent] * 10)]),
+    )
+    responses = iter([
+        {"sessionid": "job-1"},
+        {"status": "error", "error_message": error_message},
+        {"sessionid": "job-2"},
+        {"status": "completed", "text": "次の発話", "sentiment_analysis": {"segments": []}},
+    ])
+    monkeypatch.setattr(AmiVoiceAsyncRecognizer, "_request_json", lambda self, request: next(responses))
+
+    assert cli_mod.main(["--engine", "amivoice-async", "--output", "stdout"]) == (0 if rejected else 1)
+    captured = capsys.readouterr()
+    assert error_message in captured.err
+    if rejected:
+        assert captured.out == "次の発話\n"
+        assert "認識を拒否" in captured.err
+    else:
+        assert captured.out == ""
+        assert "認識ジョブに失敗" in captured.err
+
+
 def test_lively_emoji_uses_duration_weighted_thresholds() -> None:
     from koe_fep.sentiment import lively_emoji
 
@@ -275,8 +365,238 @@ def test_lively_emoji_omits_incomplete_or_invalid_analysis(segments) -> None:
     assert lively_emoji(segments) == ""
 
 
-@pytest.mark.parametrize("enabled", [False, True])
-def test_async_cli_lively_emoji_excludes_commands_and_is_opt_in(monkeypatch, capsys, enabled: bool) -> None:
+def test_ojisan_emoji_uses_independent_weighted_thresholds() -> None:
+    from koe_fep.sentiment import LivelyThresholds, ojisan_emoji
+
+    segments = (
+        {"starttime": 0, "endtime": 1000, "energy": 10, "excitement": 16,
+         "anticipation": 20, "hesitation": 10, "uncertainty": 10, "stress": 20},
+        {"starttime": 1000, "endtime": 3000, "energy": 25, "excitement": 19,
+         "anticipation": 35, "hesitation": 25, "uncertainty": 16, "stress": 35},
+    )
+    thresholds = LivelyThresholds(
+        energy=20, excitement=18, anticipation=30, hesitation=20, uncertainty=15, stress=30
+    )
+    assert ojisan_emoji(segments, thresholds) == "💪✨🎶😅💦"
+    assert ojisan_emoji(segments[1:], thresholds) == "💪✨🎶😅🤔💦"
+    assert ojisan_emoji((), thresholds) == ""
+    assert ojisan_emoji((segments[0], {**segments[1], "stress": float("nan")}), thresholds) == ""
+    assert ojisan_emoji((segments[0], {k: v for k, v in segments[1].items() if k != "stress"}), thresholds) == ""
+
+
+def test_ojisan_emoji_adds_optional_emotion_rules() -> None:
+    from koe_fep.sentiment import LivelyThresholds, ojisan_emoji
+
+    segments = (
+        {
+            "starttime": 0,
+            "endtime": 1000,
+            "energy": 30,
+            "excitement": 20,
+            "anticipation": 30,
+            "hesitation": 20,
+            "uncertainty": 15,
+            "stress": 30,
+            "aggression": 35,
+            "atmosphere": 4,
+            "extreme_emotion": 20,
+            "passionate": 25,
+            "confidence": 20,
+        },
+    )
+    thresholds = LivelyThresholds(
+        aggression=30,
+        atmosphere=3,
+        extreme_emotion=15,
+        passionate=20,
+        confidence=20,
+    )
+    assert ojisan_emoji(segments, thresholds) == "💪✨🎶😅🤔💦😤🌤❗🔥👍"
+
+
+def test_ojisan_suffix_selects_short_style() -> None:
+    from koe_fep.sentiment import LivelyThresholds, ojisan_suffix
+
+    segments = (
+        {
+            "starttime": 0,
+            "endtime": 1000,
+            "aggression": 35,
+            "atmosphere": 0,
+            "extreme_emotion": 20,
+            "passionate": 0,
+            "confidence": 10,
+            "energy": 10,
+            "excitement": 10,
+            "anticipation": 0,
+            "hesitation": 0,
+            "uncertainty": 0,
+            "stress": 10,
+        },
+    )
+    assert ojisan_suffix(segments) == "だぞ！"
+
+
+def test_ojisan_emotion_amplify_uses_stronger_suffix_and_marker() -> None:
+    from koe_fep.sentiment import LivelyThresholds, ojisan_emoji, ojisan_intensity, ojisan_suffix
+
+    segments = (
+        {
+            "starttime": 0,
+            "endtime": 1000,
+            "aggression": 35,
+            "atmosphere": 0,
+            "extreme_emotion": 20,
+            "passionate": 25,
+            "confidence": 10,
+            "energy": 30,
+            "excitement": 25,
+            "anticipation": 0,
+            "hesitation": 0,
+            "uncertainty": 0,
+            "stress": 10,
+        },
+    )
+    thresholds = LivelyThresholds()
+    assert ojisan_intensity(segments, thresholds) == "high"
+    assert ojisan_suffix(segments, thresholds, amplify=True) == "だぞ！！"
+    assert ojisan_emoji(segments, thresholds, amplify=True).endswith("‼️")
+
+
+def test_emotion_amplify_requires_ojisan(capsys) -> None:
+    from koe_fep.cli import main
+
+    assert main([
+        "--engine", "amivoice-async",
+        "--emoji-mode", "none",
+        "--emotion-amplify",
+    ]) == 1
+    assert "--emotion-amplify は --emoji-mode ojisan と併用してください" in capsys.readouterr().err
+
+
+def test_emotion_suppress_requires_ojisan(capsys) -> None:
+    from koe_fep.cli import main
+
+    assert main([
+        "--engine", "amivoice-async",
+        "--emoji-mode", "none",
+        "--emotion-suppress",
+    ]) == 1
+    assert "--emotion-suppress は --emoji-mode ojisan と併用してください" in capsys.readouterr().err
+
+
+def test_async_cli_emotion_suppress_outputs_plain_text(monkeypatch, capsys) -> None:
+    import koe_fep.audio as audio_mod
+    import koe_fep.cli as cli_mod
+    from koe_fep.engine import RecognitionResult
+
+    loud = (1000).to_bytes(2, "little", signed=True) * 160
+    silent = b"\x00\x00" * 160
+    monkeypatch.setenv("AMIVOICE_API_KEY", "test-key")
+    monkeypatch.setattr(
+        audio_mod,
+        "microphone_chunks",
+        lambda sample_rate: iter([loud, *([silent] * 10)]),
+    )
+    segments = (
+        {
+            "starttime": 0,
+            "endtime": 1000,
+            "energy": 30,
+            "excitement": 20,
+            "emo_cog": 160,
+            "anticipation": 40,
+            "hesitation": 22,
+            "uncertainty": 18,
+            "stress": 40,
+            "aggression": 35,
+            "atmosphere": 4,
+            "extreme_emotion": 20,
+            "passionate": 25,
+            "confidence": 20,
+        },
+    )
+
+    class FakeRecognizer:
+        def recognize(self, audio: bytes) -> RecognitionResult:
+            return RecognitionResult("こんにちは", segments)
+
+    monkeypatch.setattr(
+        cli_mod,
+        "create_utterance_recognizer",
+        lambda engine, config: FakeRecognizer(),
+    )
+
+    assert cli_mod.main([
+        "--engine", "amivoice-async",
+        "--output", "stdout",
+        "--emoji-mode", "ojisan",
+        "--emotion-suppress",
+    ]) == 0
+    assert capsys.readouterr().out == "こんにちは\n"
+
+
+@pytest.mark.parametrize(
+    ("extra_args", "expected"),
+    [
+        ([], "こんにちはだぞ！😤❗"),
+        (["--no-ojisan-suffix"], "こんにちは😤❗"),
+        (["--no-ojisan-suffix", "--emotion-amplify"], "こんにちは😤❗‼️"),
+    ],
+)
+def test_ojisan_suffix_can_be_disabled_without_suppressing_emoji(
+    monkeypatch, capsys, extra_args, expected
+) -> None:
+    import koe_fep.audio as audio_mod
+    import koe_fep.cli as cli_mod
+    from koe_fep.engine import RecognitionResult
+
+    loud = (1000).to_bytes(2, "little", signed=True) * 160
+    silent = b"\x00\x00" * 160
+    monkeypatch.setenv("AMIVOICE_API_KEY", "test-key")
+    monkeypatch.setattr(
+        audio_mod, "microphone_chunks",
+        lambda sample_rate: iter([loud, *([silent] * 10), loud, *([silent] * 10)]),
+    )
+    segments = ({
+        "starttime": 0, "endtime": 1000, "energy": 0, "excitement": 0,
+        "anticipation": 0, "hesitation": 0, "uncertainty": 0, "stress": 0,
+        "aggression": 35, "atmosphere": 0, "extreme_emotion": 20,
+        "passionate": 0, "confidence": 0,
+    },)
+    results = iter([RecognitionResult("こんにちは", segments), RecognitionResult("そうしん。", segments)])
+
+    class FakeRecognizer:
+        def recognize(self, audio: bytes) -> RecognitionResult:
+            return next(results)
+
+    monkeypatch.setattr(cli_mod, "create_utterance_recognizer", lambda engine, config: FakeRecognizer())
+    assert cli_mod.main([
+        "--engine", "amivoice-async", "--output", "stdout", "--confirm",
+        "--emoji-mode", "ojisan", *extra_args,
+    ]) == 0
+    assert capsys.readouterr().out == f"{expected}\n"
+
+
+@pytest.mark.parametrize("mode", ["none", "single"])
+def test_no_ojisan_suffix_requires_ojisan(capsys, mode: str) -> None:
+    from koe_fep.cli import main
+
+    assert main(["--engine", "amivoice-async", "--emoji-mode", mode, "--no-ojisan-suffix"]) == 1
+    assert "--no-ojisan-suffix は --emoji-mode ojisan と併用してください" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "mode_args, suffix",
+    [
+        ([], ""),
+        (["--emoji-mode", "none"], ""),
+        (["--lively-emoji"], "✨"),
+        (["--emoji-mode", "single"], "✨"),
+        (["--emoji-mode", "ojisan"], "💪✨🎶😅🤔💦"),
+    ],
+)
+def test_async_cli_emoji_modes_exclude_commands(monkeypatch, capsys, mode_args, suffix: str) -> None:
     import koe_fep.audio as audio_mod
     import koe_fep.cli as cli_mod
     from koe_fep.engine import RecognitionResult
@@ -289,8 +609,10 @@ def test_async_cli_lively_emoji_excludes_commands_and_is_opt_in(monkeypatch, cap
         lambda sample_rate: iter([loud, *([silent] * 10), loud, *([silent] * 10)]),
     )
     segments = (
-        {"starttime": 0, "endtime": 1000, "energy": 30, "excitement": 20, "emo_cog": 160},
-        {"starttime": 1000, "endtime": 2000, "energy": 30, "excitement": 20, "emo_cog": 160},
+        {"starttime": 0, "endtime": 1000, "energy": 30, "excitement": 20, "emo_cog": 160,
+         "anticipation": 40, "hesitation": 22, "uncertainty": 18, "stress": 40},
+        {"starttime": 1000, "endtime": 2000, "energy": 30, "excitement": 20, "emo_cog": 160,
+         "anticipation": 40, "hesitation": 22, "uncertainty": 18, "stress": 40},
     )
     results = iter([RecognitionResult("こんにちは", segments), RecognitionResult("そうしん。", segments)])
 
@@ -299,12 +621,10 @@ def test_async_cli_lively_emoji_excludes_commands_and_is_opt_in(monkeypatch, cap
             return next(results)
 
     monkeypatch.setattr(cli_mod, "create_utterance_recognizer", lambda engine, config: FakeRecognizer())
-    argv = ["--engine", "amivoice-async", "--output", "stdout", "--confirm"]
-    if enabled:
-        argv.append("--lively-emoji")
+    argv = ["--engine", "amivoice-async", "--output", "stdout", "--confirm", *mode_args]
     assert cli_mod.main(argv) == 0
     captured = capsys.readouterr()
-    assert captured.out == ("こんにちは✨\n" if enabled else "こんにちは\n")
+    assert captured.out == f"こんにちは{suffix}\n"
 
 
 def test_lively_emoji_requires_async_engine(capsys) -> None:
@@ -314,7 +634,51 @@ def test_lively_emoji_requires_async_engine(capsys) -> None:
     assert "--engine amivoice-async が必要" in capsys.readouterr().err
 
 
-def test_sentiment_config_changes_emoji_thresholds_in_cli(monkeypatch, tmp_path, capsys) -> None:
+@pytest.mark.parametrize("mode", ["single", "ojisan"])
+def test_emoji_modes_require_async_engine(capsys, mode: str) -> None:
+    from koe_fep.cli import main
+
+    assert main(["--emoji-mode", mode]) == 1
+    assert "--engine amivoice-async が必要" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "mode, suffix", [("single", ""), ("ojisan", "😅🤔💦")]
+)
+def test_async_cli_ojisan_accepts_one_segment(monkeypatch, tmp_path, capsys, mode: str, suffix: str) -> None:
+    import koe_fep.audio as audio_mod
+    import koe_fep.cli as cli_mod
+    from koe_fep.engine import RecognitionResult
+
+    config_path = tmp_path / "sentiment.json"
+    config_path.write_text('{"hesitation": 16, "uncertainty": 14, "stress": 25}', encoding="utf-8")
+    loud = (1000).to_bytes(2, "little", signed=True) * 160
+    silent = b"\x00\x00" * 160
+    monkeypatch.setenv("AMIVOICE_API_KEY", "test-key")
+    monkeypatch.setattr(audio_mod, "microphone_chunks", lambda sample_rate: iter([loud, *([silent] * 10)]))
+
+    class FakeRecognizer:
+        def recognize(self, audio: bytes) -> RecognitionResult:
+            return RecognitionResult("こんにちは", (
+                {"starttime": 359, "endtime": 1357, "energy": 3, "excitement": 8, "emo_cog": 37,
+                 "anticipation": 0, "hesitation": 17, "uncertainty": 16, "stress": 40},
+            ))
+
+    monkeypatch.setattr(cli_mod, "create_utterance_recognizer", lambda engine, config: FakeRecognizer())
+    assert cli_mod.main([
+        "--engine", "amivoice-async", "--output", "stdout",
+        "--emoji-mode", mode, "--sentiment-config", str(config_path),
+    ]) == 0
+    assert capsys.readouterr().out == f"こんにちは{suffix}\n"
+
+
+@pytest.mark.parametrize(
+    "mode_args, suffix",
+    [(["--lively-emoji"], "✨"), (["--emoji-mode", "ojisan"], "💪✨")],
+)
+def test_sentiment_config_changes_emoji_thresholds_in_cli(
+    monkeypatch, tmp_path, capsys, mode_args, suffix: str
+) -> None:
     import koe_fep.audio as audio_mod
     import koe_fep.cli as cli_mod
     from koe_fep.engine import RecognitionResult
@@ -334,17 +698,19 @@ def test_sentiment_config_changes_emoji_thresholds_in_cli(monkeypatch, tmp_path,
             return RecognitionResult(
                 "こんにちは",
                 (
-                    {"starttime": 0, "endtime": 1000, "energy": 22, "excitement": 18, "emo_cog": 140},
-                    {"starttime": 1000, "endtime": 2000, "energy": 22, "excitement": 18, "emo_cog": 140},
+                    {"starttime": 0, "endtime": 1000, "energy": 22, "excitement": 18, "emo_cog": 140,
+                     "anticipation": 0, "hesitation": 0, "uncertainty": 0, "stress": 0},
+                    {"starttime": 1000, "endtime": 2000, "energy": 22, "excitement": 18, "emo_cog": 140,
+                     "anticipation": 0, "hesitation": 0, "uncertainty": 0, "stress": 0},
                 ),
             )
 
     monkeypatch.setattr(cli_mod, "create_utterance_recognizer", lambda engine, config: FakeRecognizer())
     assert cli_mod.main([
         "--engine", "amivoice-async", "--output", "stdout",
-        "--lively-emoji", "--sentiment-config", str(config_path),
+        *mode_args, "--sentiment-config", str(config_path),
     ]) == 0
-    assert capsys.readouterr().out == "こんにちは✨\n"
+    assert capsys.readouterr().out == f"こんにちは{suffix}\n"
 
 
 def test_sentiment_config_supports_all_thresholds(tmp_path) -> None:
@@ -353,6 +719,21 @@ def test_sentiment_config_supports_all_thresholds(tmp_path) -> None:
     config_path = tmp_path / "sentiment.json"
     config_path.write_text('{"energy": 22.5, "excitement": 16, "emo_cog": 120}', encoding="utf-8")
     assert load_lively_thresholds(str(config_path)) == LivelyThresholds(22.5, 16, 120)
+
+
+def test_ojisan_emoji_uses_configured_thresholds(tmp_path) -> None:
+    from koe_fep.sentiment import load_lively_thresholds, ojisan_emoji
+
+    config_path = tmp_path / "sentiment.json"
+    config_path.write_text('{"energy": 14, "anticipation": 10, "stress": 40}', encoding="utf-8")
+    thresholds = load_lively_thresholds(str(config_path))
+    segments = (
+        {"starttime": 0, "endtime": 500, "energy": 14, "excitement": 10,
+         "anticipation": 10, "hesitation": 10, "uncertainty": 10, "stress": 39},
+        {"starttime": 500, "endtime": 1000, "energy": 14, "excitement": 10,
+         "anticipation": 10, "hesitation": 10, "uncertainty": 10, "stress": 39},
+    )
+    assert ojisan_emoji(segments, thresholds) == "💪🎶"
 
 
 @pytest.mark.parametrize(

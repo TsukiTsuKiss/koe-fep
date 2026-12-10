@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -12,7 +13,7 @@ import uuid
 import wave
 from typing import Any
 
-from koe_fep.engine import EngineConfig, RecognitionResult, UtteranceRejected
+from koe_fep.engine import EngineConfig, RecognitionResult, RecognitionTiming, UtteranceRejected
 
 DEFAULT_ENDPOINT = "https://acp-api-async.amivoice.com/v2/recognitions"
 
@@ -151,7 +152,9 @@ class AmiVoiceAsyncRecognizer:
             },
             method="POST",
         )
+        submission_start = time.perf_counter()
         job = self._request_json(request)
+        polling_start = time.perf_counter()
         session_id = job.get("sessionid")
         if not isinstance(session_id, str) or not session_id:
             code = job.get("code", "")
@@ -162,6 +165,9 @@ class AmiVoiceAsyncRecognizer:
 
         result_url = f"{self._endpoint.rstrip('/')}/{urllib.parse.quote(session_id, safe='')}"
         deadline = time.monotonic() + self._job_timeout
+        polling_request_seconds = 0.0
+        polling_sleep_seconds = 0.0
+        polling_requests = 0
         while True:
             status_request = urllib.request.Request(
                 result_url,
@@ -170,18 +176,30 @@ class AmiVoiceAsyncRecognizer:
                     "Authorization": f"Bearer {self._config.api_key}",
                 },
             )
+            request_start = time.perf_counter()
             result = self._request_json(status_request)
+            polling_request_seconds += time.perf_counter() - request_start
+            polling_requests += 1
             status = result.get("status")
             if status == "completed":
                 return RecognitionResult(
                     text=_recognized_text(result),
                     sentiment_segments=_sentiment_segments(result),
+                    timing=RecognitionTiming(
+                        submission_seconds=polling_start - submission_start,
+                        polling_seconds=time.perf_counter() - polling_start,
+                        polling_request_seconds=polling_request_seconds,
+                        polling_sleep_seconds=polling_sleep_seconds,
+                        polling_requests=polling_requests,
+                    ),
                 )
             if status == "error":
-                raise RuntimeError(
-                    f"AmiVoice 認識ジョブに失敗: "
-                    f"{result.get('error_message', '原因不明')}"
-                )
+                message = result.get("error_message", "原因不明")
+                if isinstance(message, str) and re.search(
+                    r"(?:^|[,\s])amineth_code='o'(?=,|$)", message
+                ):
+                    raise UtteranceRejected(f"AmiVoice が発話の認識を拒否しました (o): {message}")
+                raise RuntimeError(f"AmiVoice 認識ジョブに失敗: {message}")
             if status not in {"queued", "started", "processing"}:
                 raise RuntimeError(f"AmiVoice の不明なジョブ状態: {status!r}")
 
@@ -190,7 +208,9 @@ class AmiVoiceAsyncRecognizer:
                 raise TimeoutError(
                     f"AmiVoice 認識ジョブが {self._job_timeout:g} 秒以内に完了しませんでした"
                 )
+            sleep_start = time.perf_counter()
             time.sleep(min(self._poll_interval, remaining))
+            polling_sleep_seconds += time.perf_counter() - sleep_start
 
     def _request_json(self, request: urllib.request.Request) -> dict[str, Any]:
         try:

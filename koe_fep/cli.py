@@ -20,7 +20,13 @@ from koe_fep.outputs import (
     create_output,
     match_command,
 )
-from koe_fep.sentiment import LivelyThresholds, lively_emoji, load_lively_thresholds
+from koe_fep.sentiment import (
+    LivelyThresholds,
+    lively_emoji,
+    load_lively_thresholds,
+    ojisan_emoji,
+    ojisan_suffix,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -39,13 +45,35 @@ def build_parser() -> argparse.ArgumentParser:
         help="発話検出前に遡って送るチャンク数（頭切れ対策。1チャンク=100ms。既定: 3）",
     )
     parser.add_argument("--no-vad", action="store_true", help="VAD ゲートを使わず常時送信する（無償枠に注意）")
-    parser.add_argument(
+    emoji_options = parser.add_mutually_exclusive_group()
+    emoji_options.add_argument(
         "--lively-emoji", action="store_true",
         help="感情分析が仮の基準を満たす場合に ✨ を添える（amivoice-async 専用・試験的）",
     )
+    emoji_options.add_argument(
+        "--emoji-mode", choices=("none", "single", "ojisan"), default=None,
+        help="文末の絵文字: none | single | ojisan（既定: none、single/ojisan は amivoice-async 専用）",
+    )
+    parser.add_argument(
+        "--no-ojisan-suffix", action="store_true",
+        help="ojisan モードで語尾を追加せず、絵文字のみ付ける",
+    )
     parser.add_argument(
         "--sentiment-config",
-        help="✨ の判定閾値を指定する JSON ファイル（--lively-emoji と併用）",
+        help="絵文字の判定閾値を指定する JSON ファイル（single/ojisan モードで使用）",
+    )
+    parser.add_argument(
+        "--timing", action="store_true",
+        help="発話ごとの認識待ち時間を stderr に表示する（amivoice-async 専用）",
+    )
+    emotion_options = parser.add_mutually_exclusive_group()
+    emotion_options.add_argument(
+        "--emotion-amplify", action="store_true",
+        help="ojisan モードの語尾とビックリマークを感情強度に応じて強める（試験的）",
+    )
+    emotion_options.add_argument(
+        "--emotion-suppress", action="store_true",
+        help="ojisan モードで感情表現の語尾と絵文字を付けず本文だけ出力する（試験的）",
     )
     parser.add_argument(
         "--confirm", action="store_true",
@@ -111,12 +139,21 @@ def main(argv: list[str] | None = None) -> int:
     config = EngineConfig(api_key=os.environ.get("AMIVOICE_API_KEY", ""), extras=extras)
     try:
         async_mode = args.engine == "amivoice-async"
+        emoji_mode = "single" if args.lively_emoji else (args.emoji_mode or "none")
         if async_mode and args.no_vad:
             raise ValueError("amivoice-async は発話区切りに VAD を使うため --no-vad と併用できません")
-        if args.lively_emoji and not async_mode:
-            raise ValueError("--lively-emoji は --engine amivoice-async が必要です")
-        if args.sentiment_config is not None and not args.lively_emoji:
-            raise ValueError("--sentiment-config は --lively-emoji と併用してください")
+        if emoji_mode != "none" and not async_mode:
+            raise ValueError("絵文字モードは --engine amivoice-async が必要です")
+        if args.timing and not async_mode:
+            raise ValueError("--timing は --engine amivoice-async が必要です")
+        if args.emotion_amplify and emoji_mode != "ojisan":
+            raise ValueError("--emotion-amplify は --emoji-mode ojisan と併用してください")
+        if args.emotion_suppress and emoji_mode != "ojisan":
+            raise ValueError("--emotion-suppress は --emoji-mode ojisan と併用してください")
+        if args.no_ojisan_suffix and emoji_mode != "ojisan":
+            raise ValueError("--no-ojisan-suffix は --emoji-mode ojisan と併用してください")
+        if args.sentiment_config is not None and emoji_mode == "none":
+            raise ValueError("--sentiment-config は --lively-emoji と併用、または single/ojisan を指定してください")
         thresholds = (
             load_lively_thresholds(args.sentiment_config)
             if args.sentiment_config is not None
@@ -153,10 +190,36 @@ def main(argv: list[str] | None = None) -> int:
                     continue
                 if result.text:
                     text = result.text
-                    if args.lively_emoji and match_command(text, commands) is None:
-                        text += lively_emoji(result.sentiment_segments, thresholds)
+                    if emoji_mode != "none" and match_command(text, commands) is None:
+                        if emoji_mode == "single":
+                            text += lively_emoji(result.sentiment_segments, thresholds)
+                        elif args.emotion_suppress:
+                            pass
+                        else:
+                            if not args.no_ojisan_suffix:
+                                text += ojisan_suffix(
+                                    result.sentiment_segments,
+                                    thresholds,
+                                    amplify=args.emotion_amplify,
+                                )
+                            text += ojisan_emoji(
+                                result.sentiment_segments,
+                                thresholds,
+                                amplify=args.emotion_amplify,
+                            )
                     output.emit(text)
                 report_sentiment(result.sentiment_segments)
+                if args.timing and result.timing is None:
+                    print("koe-fep: 認識時間の計測データがありません", file=sys.stderr)
+                elif args.timing and result.timing is not None:
+                    timing = result.timing
+                    print(
+                        f"koe-fep: 時間 ジョブ登録={timing.submission_seconds:.2f}秒 "
+                        f"完了待ち={timing.polling_seconds:.2f}秒 "
+                        f"（確認{timing.polling_requests}回・通信={timing.polling_request_seconds:.2f}秒・"
+                        f"待機={timing.polling_sleep_seconds:.2f}秒）",
+                        file=sys.stderr,
+                    )
         else:
             if not args.no_vad:
                 chunks = gate(chunks, threshold=args.vad_threshold, preroll_chunks=args.vad_preroll)

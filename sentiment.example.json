@@ -1,5 +1,14 @@
 {
   "energy": 14,
   "excitement": 17,
-  "emo_cog": 100
+  "emo_cog": 100,
+  "anticipation": 5,
+  "hesitation": 18,
+  "uncertainty": 16,
+  "stress": 50,
+  "aggression": 30,
+  "atmosphere": 3,
+  "extreme_emotion": 15,
+  "passionate": 15,
+  "confidence": 20
 }

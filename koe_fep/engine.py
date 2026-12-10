@@ -34,11 +34,23 @@ class UtteranceRejected(RuntimeError):
 
 
 @dataclass(frozen=True)
+class RecognitionTiming:
+    """発話単位の認識で測定したクライアント側の待ち時間。"""
+
+    submission_seconds: float
+    polling_seconds: float
+    polling_request_seconds: float
+    polling_sleep_seconds: float
+    polling_requests: int
+
+
+@dataclass(frozen=True)
 class RecognitionResult:
     """発話単位の認識結果と、感情分析の生セグメント。"""
 
     text: str
     sentiment_segments: tuple[dict[str, int | float], ...]
+    timing: RecognitionTiming | None = None
 
 
 class UtteranceRecognizer(Protocol):
