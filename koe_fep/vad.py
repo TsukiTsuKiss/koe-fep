@@ -50,3 +50,41 @@ def gate(
             yield chunk
         else:
             preroll.append(chunk)
+
+
+def utterances(
+    chunks: Iterable[bytes],
+    *,
+    threshold: int = 300,
+    hangover_chunks: int = 10,
+    preroll_chunks: int = 3,
+) -> Iterator[bytes]:
+    """音量ベースで発話を区切り、先行音と語尾の余韻を含む PCM を返す。"""
+    preroll: deque[bytes] = deque(maxlen=max(preroll_chunks, 0))
+    buffered: list[bytes] = []
+    silence = 0
+    hangover = max(hangover_chunks, 1)
+
+    for chunk in chunks:
+        if not buffered:
+            if rms(chunk) >= threshold:
+                buffered.extend(preroll)
+                buffered.append(chunk)
+                preroll.clear()
+            else:
+                preroll.append(chunk)
+            continue
+
+        buffered.append(chunk)
+        if rms(chunk) >= threshold:
+            silence = 0
+        else:
+            silence += 1
+            if silence >= hangover:
+                yield b"".join(buffered)
+                buffered.clear()
+                silence = 0
+                preroll.clear()
+
+    if buffered:
+        yield b"".join(buffered)

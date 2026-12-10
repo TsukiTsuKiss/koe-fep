@@ -29,6 +29,24 @@ class Recognizer(Protocol):
     def stream(self, chunks: Iterable[bytes]) -> Iterator[str]: ...
 
 
+class UtteranceRejected(RuntimeError):
+    """発話単位の認識が拒否され、次の発話は処理できる。"""
+
+
+@dataclass(frozen=True)
+class RecognitionResult:
+    """発話単位の認識結果と、感情分析の生セグメント。"""
+
+    text: str
+    sentiment_segments: tuple[dict[str, int | float], ...]
+
+
+class UtteranceRecognizer(Protocol):
+    """発話音声 → 認識結果と感情分析セグメント。"""
+
+    def recognize(self, audio: bytes) -> RecognitionResult: ...
+
+
 def create_recognizer(engine: str, config: EngineConfig) -> Recognizer:
     """エンジン名から認識器を作る。依存ライブラリは使う時だけ import する。"""
     if engine == "amivoice":
@@ -36,3 +54,12 @@ def create_recognizer(engine: str, config: EngineConfig) -> Recognizer:
 
         return AmiVoiceRecognizer(config)
     raise ValueError(f"未対応のエンジン: {engine}（対応: amivoice）")
+
+
+def create_utterance_recognizer(engine: str, config: EngineConfig) -> UtteranceRecognizer:
+    """発話単位の認識エンジンを作る。"""
+    if engine == "amivoice-async":
+        from koe_fep.engines.amivoice_async import AmiVoiceAsyncRecognizer
+
+        return AmiVoiceAsyncRecognizer(config)
+    raise ValueError(f"未対応の発話単位認識エンジン: {engine}（対応: amivoice-async）")
