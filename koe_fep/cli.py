@@ -16,9 +16,9 @@ from koe_fep.engine import (
 from koe_fep.outputs import (
     DEFAULT_CLEAR_WORDS,
     DEFAULT_ENTER_WORDS,
+    build_command_bindings,
     build_commands,
     create_output,
-    match_command,
 )
 from koe_fep.sentiment import (
     LivelyThresholds,
@@ -77,7 +77,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--confirm", action="store_true",
-        help="stdout を確定方式にする: 発話を溜めて「そうしん」で1行にまとめて出力、「もとい」で破棄",
+        help="stdout を確定方式にする: 発話を溜めて「そうしん」で出力",
     )
     parser.add_argument(
         "--words", default="",
@@ -85,14 +85,15 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--profile-id", default="", help="AmiVoice のプロファイル ID（サーバ保存のユーザー辞書）")
     parser.add_argument(
-        "--cmd-enter", default=DEFAULT_ENTER_WORDS,
+        "--cmd-enter",
         help=f"Enter を送る音声コマンド語（カンマ区切りで差し替え。既定: '{DEFAULT_ENTER_WORDS}'。"
              "例: 'エンター' や '改行'。独自の語は認識が揺れる場合 --words での単語登録も検討）",
     )
     parser.add_argument(
-        "--cmd-clear", default=DEFAULT_CLEAR_WORDS,
+        "--cmd-clear",
         help=f"未送信分を全消去する音声コマンド語（カンマ区切りで差し替え。既定: '{DEFAULT_CLEAR_WORDS}'）",
     )
+    parser.add_argument("--command-config", help="type または stdout --confirm の音声コマンド設定 JSON")
     parser.add_argument("--version", action="version", version=f"koe-fep {VERSION}")
     return parser
 
@@ -129,15 +130,28 @@ def report_sentiment(segments: tuple[dict[str, int | float], ...]) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    commands = build_commands(args.cmd_enter, args.cmd_clear)
-    extras = {}
-    if args.profile_id:
-        extras["profileId"] = args.profile_id
-    profile_words = build_profile_words(args.words, commands)
-    if profile_words:
-        extras["profileWords"] = profile_words
-    config = EngineConfig(api_key=os.environ.get("AMIVOICE_API_KEY", ""), extras=extras)
     try:
+        if args.command_config is not None and not (
+            args.output == "type" or (args.output == "stdout" and args.confirm)
+        ):
+            raise ValueError("--command-config は --output type または --output stdout --confirm で使用してください")
+        mode_commands = None
+        if args.output == "type" or (args.output == "stdout" and args.confirm):
+            commands, mode_commands = build_command_bindings(
+                args.cmd_enter, args.cmd_clear, args.command_config, type_output=args.output == "type",
+            )
+        else:
+            commands = build_commands(
+                args.cmd_enter if args.cmd_enter is not None else DEFAULT_ENTER_WORDS,
+                args.cmd_clear if args.cmd_clear is not None else f"もとい,{DEFAULT_CLEAR_WORDS}",
+            )
+        extras = {}
+        if args.profile_id:
+            extras["profileId"] = args.profile_id
+        profile_words = build_profile_words(args.words, commands)
+        if profile_words:
+            extras["profileWords"] = profile_words
+        config = EngineConfig(api_key=os.environ.get("AMIVOICE_API_KEY", ""), extras=extras)
         async_mode = args.engine == "amivoice-async"
         emoji_mode = "single" if args.lively_emoji else (args.emoji_mode or "none")
         if async_mode and args.no_vad:
@@ -164,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
             if async_mode
             else create_recognizer(args.engine, config)
         )
-        output = create_output(args.output, commands, confirm=args.confirm)
+        output = create_output(args.output, commands, confirm=args.confirm, mode_commands=mode_commands)
     except (ValueError, RuntimeError) as exc:
         print(f"エラー: {exc}", file=sys.stderr)
         return 1
@@ -190,7 +204,7 @@ def main(argv: list[str] | None = None) -> int:
                     continue
                 if result.text:
                     text = result.text
-                    if emoji_mode != "none" and match_command(text, commands) is None:
+                    if emoji_mode != "none" and not output.is_command(text):
                         if emoji_mode == "single":
                             text += lively_emoji(result.sentiment_segments, thresholds)
                         elif args.emotion_suppress:
