@@ -19,6 +19,7 @@ from koe_fep.outputs import SHELL_COMMANDS, build_command_bindings, match_comman
 ENTER_KEY = "28"  # Linux input event code: KEY_ENTER
 BACKSPACE_KEY = "14"  # Linux input event code: KEY_BACKSPACE
 SHIFT_KEY = "42"  # Linux input event code: KEY_LEFTSHIFT
+CTRL_KEY = "29"  # Linux input event code: KEY_LEFTCTRL
 
 MODE_KEYS = {
     "up": ("Up", "103"),
@@ -97,7 +98,7 @@ class TypeOutput:
         defaults, mode_defaults = build_command_bindings(type_output=True)
         self._commands = commands if commands is not None else defaults
         if commands is not None and mode_commands is None:
-            shared = {"enter", "backspace", "newline"}
+            shared = {"enter", "clear", "clear_line", "backspace", "newline"}
             mode_defaults = {word: action for word, action in mode_defaults.items() if action not in shared}
             mode_defaults.update({word: action for word, action in commands.items() if action in shared})
         self._mode_commands = mode_commands if mode_commands is not None else mode_defaults
@@ -127,6 +128,8 @@ class TypeOutput:
                 self._key_newline()
             elif command == "enter":
                 self._key_enter()
+            elif command in ("clear", "clear_line"):
+                self._key_clear_command_line()
             elif command in SHELL_COMMANDS:
                 shell_text = SHELL_COMMANDS[command][1]
                 self._type_text(shell_text)
@@ -194,6 +197,18 @@ class TypeOutput:
             subprocess.run(["ydotool", "key", f"{BACKSPACE_KEY}:1", f"{BACKSPACE_KEY}:0"], check=True)
         else:
             subprocess.run(self._wtype_prefix() + ["-k", "BackSpace"], check=True)
+
+    def _key_clear_command_line(self) -> None:
+        if self._backend == "ydotool":
+            subprocess.run(
+                ["ydotool", "key", f"{CTRL_KEY}:1", "30:1", "30:0", "37:1", "37:0", f"{CTRL_KEY}:0"],
+                check=True,
+            )
+        else:
+            subprocess.run(
+                self._wtype_prefix() + ["-M", "ctrl", "-k", "a", "-k", "k", "-m", "ctrl"],
+                check=True,
+            )
 
     def _key_newline(self) -> None:
         if self._backend == "ydotool":

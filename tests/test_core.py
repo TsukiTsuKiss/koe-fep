@@ -856,8 +856,8 @@ def test_command_mode_config_supports_distinct_vocabularies(tmp_path) -> None:
     assert match_command("戻る", mode) == "mode_exit"
     assert match_command("削除", mode) == "backspace"
     assert match_command("消去", mode) == "delete"
-    assert match_command("もとい", mode) is None
-    assert match_command("キャンセル", mode) is None
+    assert match_command("もとい", mode) == "clear_line"
+    assert match_command("キャンセル", mode) == "clear"
 
     path.write_text('{"mode_exit": []}', encoding="utf-8")
     with pytest.raises(ValueError, match="mode_exit"):
@@ -888,8 +888,7 @@ def test_command_mode_keys_suppress_text_and_reset_pending(monkeypatch, capsys, 
     assert calls[-1][-1] == "上"
     out.emit("コマンド・モード。")
     count = len(calls)
-    for text in ("こんにちは", "もとい", "キャンセル"):
-        out.emit(text)
+    out.emit("こんにちは")
     assert len(calls) == count
     for text in ("上", "下", "左", "右", "行頭", "行末", "削除", "バック", "エンター"):
         out.emit(text)
@@ -914,7 +913,48 @@ def test_command_mode_keys_suppress_text_and_reset_pending(monkeypatch, capsys, 
     assert calls[-1].count("BackSpace" if backend == "wtype" else "14:1") == 2
     stderr = capsys.readouterr().err
     assert "コマンドモード" in stderr and "通常モードに戻りました" in stderr
-    assert "未対応のコマンド: もとい" in stderr
+    assert "未対応のコマンド: こんにちは" in stderr
+
+
+@pytest.mark.parametrize("backend", ["wtype", "ydotool"])
+@pytest.mark.parametrize("speech", ["キャンセル。", "もとい。"])
+def test_command_mode_cancel_clears_line_using_terminal_shortcuts(monkeypatch, backend, speech) -> None:
+    import koe_fep.outputs.typer as typer_mod
+
+    monkeypatch.setattr(typer_mod.shutil, "which", lambda name: f"/bin/{name}" if name == backend else None)
+    calls = []
+    monkeypatch.setattr(typer_mod.subprocess, "run", lambda cmd, check: calls.append(list(cmd)))
+    out = typer_mod.TypeOutput()
+    out.emit("コマンドモード")
+    out.emit("一覧リスト")
+    out.emit("左")
+    out.emit(speech)
+    if backend == "wtype":
+        assert calls[-1] == out._wtype_prefix() + ["-M", "ctrl", "-k", "a", "-k", "k", "-m", "ctrl"]
+    else:
+        assert calls[-1] == ["ydotool", "key", "29:1", "30:1", "30:0", "37:1", "37:0", "29:0"]
+    assert len(calls) == 3
+
+
+def test_command_mode_cancel_uses_custom_clear_vocabulary(monkeypatch, tmp_path, capsys) -> None:
+    import koe_fep.outputs.typer as typer_mod
+    from koe_fep.outputs import build_command_bindings
+
+    path = tmp_path / "commands.json"
+    path.write_text('{"clear": ["取り消し"], "clear_line": ["やり直し"]}', encoding="utf-8")
+    normal, mode = build_command_bindings(config_path=str(path), type_output=True)
+    monkeypatch.setattr(typer_mod.shutil, "which", lambda name: "/bin/wtype" if name == "wtype" else None)
+    calls = []
+    monkeypatch.setattr(typer_mod.subprocess, "run", lambda cmd, check: calls.append(list(cmd)))
+    out = typer_mod.TypeOutput(normal, mode)
+    out.emit("コマンドモード")
+    out.emit("キャンセル")
+    assert not calls
+    assert "未対応のコマンド: キャンセル" in capsys.readouterr().err
+    out.emit("取り消し")
+    assert calls[-1][-8:] == ["-M", "ctrl", "-k", "a", "-k", "k", "-m", "ctrl"]
+    out.emit("やり直し")
+    assert calls[-1][-8:] == ["-M", "ctrl", "-k", "a", "-k", "k", "-m", "ctrl"]
 
 
 @pytest.mark.parametrize("backend", ["wtype", "ydotool"])

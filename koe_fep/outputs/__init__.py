@@ -167,7 +167,7 @@ def build_command_bindings(
         normal_actions += ("mode_enter",)
     commands = make_mapping(normal_actions)
     mode_commands = make_mapping((
-        "mode_exit", "enter", "backspace", "newline", "up", "down",
+        "mode_exit", "enter", "clear", "clear_line", "backspace", "newline", "up", "down",
         "left", "right", "home", "end", "delete", "shell_history_execute", *SHELL_COMMANDS,
     ))
     if type_output and words["mode_enter"] and not words["mode_exit"]:
